@@ -64,14 +64,14 @@ final class PanoMedya_Crews {
 
     public static function list_members(WP_REST_Request $request): WP_REST_Response {
         global $wpdb;$crew_id=absint($request['id']);
-        return rest_ensure_response($wpdb->get_results($wpdb->prepare("SELECT id,crew_id,name,role,phone,is_active FROM ".self::table('crew_members')." WHERE crew_id=%d AND is_active=1 ORDER BY name",$crew_id),ARRAY_A)?:[]);
+        return rest_ensure_response($wpdb->get_results($wpdb->prepare("SELECT id,crew_id,name,role,gender,phone,is_active FROM ".self::table('crew_members')." WHERE crew_id=%d AND is_active=1 ORDER BY name",$crew_id),ARRAY_A)?:[]);
     }
 
     public static function create_member(WP_REST_Request $request): WP_REST_Response {
         global $wpdb;$crew_id=absint($request['id']);$name=sanitize_text_field($request->get_param('name'));
         $valid=$wpdb->get_var($wpdb->prepare("SELECT id FROM ".self::table('crews')." WHERE id=%d AND is_active=1 AND archived_at IS NULL",$crew_id));
         if(!$valid||$name==='')return new WP_REST_Response(['message'=>'Geçerli ekip ve üye adı zorunludur.'],400);
-        $ok=$wpdb->insert(self::table('crew_members'),['crew_id'=>$crew_id,'name'=>$name,'role'=>sanitize_text_field($request->get_param('role')),'phone'=>sanitize_text_field($request->get_param('phone'))],['%d','%s','%s','%s']);
+        $ok=$wpdb->insert(self::table('crew_members'),['crew_id'=>$crew_id,'name'=>$name,'role'=>sanitize_text_field($request->get_param('role')),'gender'=>in_array($request->get_param('gender'),['female','male','unspecified'],true)?$request->get_param('gender'):'unspecified','phone'=>sanitize_text_field($request->get_param('phone'))],['%d','%s','%s','%s']);
         return $ok?new WP_REST_Response(['id'=>(int)$wpdb->insert_id],201):new WP_REST_Response(['message'=>'Ekip üyesi eklenemedi.'],500);
     }
 
@@ -79,7 +79,7 @@ final class PanoMedya_Crews {
         global $wpdb;$id=absint($request['id']);$old=$wpdb->get_row($wpdb->prepare("SELECT * FROM ".self::table('crew_members')." WHERE id=%d",$id),ARRAY_A);
         if(!$old)return new WP_REST_Response(['message'=>'Ekip üyesi bulunamadı.'],404);
         $name=sanitize_text_field($request->get_param('name')??$old['name']);if($name==='')return new WP_REST_Response(['message'=>'Üye adı zorunludur.'],400);
-        $ok=$wpdb->update(self::table('crew_members'),['name'=>$name,'role'=>sanitize_text_field($request->get_param('role')??$old['role']),'phone'=>sanitize_text_field($request->get_param('phone')??$old['phone'])],['id'=>$id]);
+        $ok=$wpdb->update(self::table('crew_members'),['name'=>$name,'role'=>sanitize_text_field($request->get_param('role')??$old['role']),'gender'=>in_array($request->get_param('gender')??$old['gender'],['female','male','unspecified'],true)?($request->get_param('gender')??$old['gender']):'unspecified','phone'=>sanitize_text_field($request->get_param('phone')??$old['phone'])],['id'=>$id]);
         return $ok===false?new WP_REST_Response(['message'=>'Üye güncellenemedi.'],500):rest_ensure_response(['id'=>$id]);
     }
 
