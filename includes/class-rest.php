@@ -22,6 +22,11 @@ final class PanoMedya_REST {
             ['methods' => WP_REST_Server::READABLE, 'callback' => [self::class, 'list_clients'], 'permission_callback' => [self::class, 'can_manage_jobs']],
             ['methods' => WP_REST_Server::CREATABLE, 'callback' => [self::class, 'create_client'], 'permission_callback' => [self::class, 'can_manage_jobs']],
         ]);
+        register_rest_route('panomedya/v1', '/clients/(?P<id>\\d+)/statement', [
+            'methods' => WP_REST_Server::READABLE,
+            'callback' => [self::class, 'client_statement'],
+            'permission_callback' => [self::class, 'can_manage_finance'],
+        ]);
         register_rest_route('panomedya/v1', '/crew', [
             ['methods' => WP_REST_Server::READABLE, 'callback' => [self::class, 'list_crew'], 'permission_callback' => [self::class, 'can_manage_jobs']],
             ['methods' => WP_REST_Server::CREATABLE, 'callback' => [self::class, 'create_crew'], 'permission_callback' => [self::class, 'can_manage_jobs']],
@@ -96,6 +101,23 @@ final class PanoMedya_REST {
             'address' => sanitize_textarea_field($request->get_param('address')),
         ], ['%s','%s','%s','%s','%s']);
         return $ok ? new WP_REST_Response(['id' => (int) $wpdb->insert_id], 201) : new WP_REST_Response(['message' => 'Müşteri kaydedilemedi.'], 500);
+    }
+
+
+    public static function client_statement(WP_REST_Request $request): WP_REST_Response {
+        global $wpdb;
+        $client_id = absint($request['id']);
+        $client = $wpdb->get_row($wpdb->prepare("SELECT id,name,email,phone,tax_number,address FROM " . self::table('clients') . " WHERE id=%d", $client_id), ARRAY_A);
+        if (!$client) return new WP_REST_Response(['message' => 'Müşteri bulunamadı.'], 404);
+        $rows = $wpdb->get_results($wpdb->prepare(
+            "SELECT id,kind,category,amount,transaction_date,method,reference_no,description FROM " . self::table('transactions') . " WHERE client_id=%d ORDER BY transaction_date,id", $client_id
+        ), ARRAY_A);
+        $income = 0.0; $expense = 0.0;
+        foreach (($rows ?: []) as $row) {
+            if ($row['kind'] === 'income') $income += (float) $row['amount'];
+            if ($row['kind'] === 'expense') $expense += (float) $row['amount'];
+        }
+        return rest_ensure_response(['client' => $client, 'transactions' => $rows ?: [], 'total_income' => $income, 'total_expense' => $expense, 'balance' => $income - $expense]);
     }
 
     public static function list_crew(WP_REST_Request $request): WP_REST_Response {
