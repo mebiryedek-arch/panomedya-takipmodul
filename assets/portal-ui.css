@@ -13,3 +13,48 @@
 
 /* Customer management */
 .pano-client-total{font-size:12px;color:#64748b;background:#edf3fa;border-radius:20px;padding:8px 12px}.pano-client-layout{display:grid;grid-template-columns:minmax(260px,.78fr) minmax(0,1.5fr);gap:16px}.pano-client-layout h3{margin:0 0 15px;font-size:15px}.pano-client-form-actions{display:flex;gap:8px;align-items:center}.pano-client-cancel,.pano-client-edit{border:1px solid #dbe2ec;background:#fff;border-radius:7px;padding:9px 12px;color:#49617f;font-size:11px;cursor:pointer}.pano-client-search{width:100%;height:39px;border:1px solid #dce3ec;border-radius:8px;padding:8px 11px;margin-bottom:10px;font:inherit}.pano-client-list{display:flex;flex-direction:column}.pano-client-row{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid #edf0f4}.pano-client-avatar{width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;border-radius:11px;background:#edf3fa;color:#315f9d;font-size:13px;font-weight:750}.pano-client-info{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}.pano-client-info strong{font-size:13px;color:#26354a}.pano-client-info small{font-size:11px;color:#8290a2;overflow-wrap:anywhere}.pano-client-edit{white-space:nowrap}@media(max-width:900px){.pano-client-layout{grid-template-columns:1fr}}
+
+/* Mobile-first app shell and installable PWA */
+html,body.pano-portal-body{width:100%;max-width:100%;overflow-x:hidden}
+.pano-app,.pano-main,.pano-content{min-width:0;max-width:100%}
+.pano-mobile-backdrop{display:none}
+.pano-mobile-menu{align-items:center;justify-content:center;width:42px;height:42px;flex:0 0 42px;border-radius:10px;cursor:pointer}
+@media(max-width:800px){
+ .pano-mobile-menu{display:flex!important}
+ .pano-sidebar{width:min(300px,86vw);max-width:86vw;z-index:501;padding:18px 14px;overflow-y:auto;overscroll-behavior:contain}
+ .pano-mobile-open .pano-mobile-backdrop{display:block;position:fixed;inset:0;background:rgba(9,20,36,.48);z-index:500;backdrop-filter:blur(1px)}
+ .pano-mobile-open{overflow:hidden}
+ .pano-topbar{min-width:0;gap:8px;padding:0 12px}
+ .pano-topbar>div:first-of-type{min-width:0}
+ .pano-topbar h1{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .pano-topbar-right{gap:8px;font-size:10px}
+ .pano-status-dot{white-space:nowrap}
+ .pano-content{padding:14px 10px;overflow:hidden}
+ .pano-footer{font-size:10px;line-height:1.5}
+ .pano-footer span{float:none;display:block;margin-top:3px}
+ .pano-welcome{min-width:0;gap:12px}
+ .pano-welcome h2{font-size:21px}
+ .pano-primary-link{display:inline-flex;max-width:100%;white-space:normal}
+ .pano-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .pano-stat-card{min-width:0;overflow-wrap:anywhere}
+ .pano-business-layout,.pano-client-layout{grid-template-columns:minmax(0,1fr)}
+ .pano-panel{min-width:0;padding:13px}
+ .pano-table-scroll{width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+ .pano-table{min-width:650px}
+ .pano-job-fields{grid-template-columns:minmax(0,1fr)}
+ .pano-job-team,.pano-job-notes{grid-column:auto}
+ .pano-month-scroll,.pano-week-grid{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+ .pano-month-grid{min-width:650px}
+ .pano-month-toolbar{gap:12px;padding:14px}
+ .pano-month-actions{align-self:flex-start;flex-wrap:wrap;margin:0}
+ .pano-module-form input,.pano-module-form textarea,.pano-module-form select,.pano-modal-card input,.pano-modal-card textarea,.pano-modal-card select{max-width:100%;min-width:0;font-size:16px}
+ .pano-modal{padding:10px;overflow-y:auto}
+ .pano-modal-card{max-height:calc(100dvh - 20px);overflow-y:auto;padding:20px 15px}
+ .pano-client-row,.pano-business-item{min-width:0}
+}
+@media(max-width:380px){
+ .pano-stats{grid-template-columns:minmax(0,1fr)}
+ .pano-topbar-right .pano-status-dot{display:none}
+ .pano-client-row{gap:7px}
+ .pano-client-edit{padding:7px}
+}
