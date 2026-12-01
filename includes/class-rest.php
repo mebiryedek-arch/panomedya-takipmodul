@@ -31,6 +31,11 @@ final class PanoMedya_REST {
             ['methods' => WP_REST_Server::READABLE, 'callback' => [self::class, 'list_clients'], 'permission_callback' => [self::class, 'can_manage_jobs']],
             ['methods' => WP_REST_Server::CREATABLE, 'callback' => [self::class, 'create_client'], 'permission_callback' => [self::class, 'can_manage_jobs']],
         ]);
+        register_rest_route('panomedya/v1', '/clients/(?P<id>\\d+)', [
+            'methods' => WP_REST_Server::EDITABLE,
+            'callback' => [self::class, 'update_client'],
+            'permission_callback' => [self::class, 'can_manage_jobs'],
+        ]);
         register_rest_route('panomedya/v1', '/clients/(?P<id>\\d+)/statement', [
             'methods' => WP_REST_Server::READABLE,
             'callback' => [self::class, 'client_statement'],
@@ -218,6 +223,22 @@ final class PanoMedya_REST {
         return $ok ? new WP_REST_Response(['id' => (int) $wpdb->insert_id], 201) : new WP_REST_Response(['message' => 'Müşteri kaydedilemedi.'], 500);
     }
 
+
+    public static function update_client(WP_REST_Request $request): WP_REST_Response {
+        global $wpdb;
+        $id = absint($request['id']);
+        $name = sanitize_text_field($request->get_param('name'));
+        if ($name === '') return new WP_REST_Response(['message' => 'Müşteri adı zorunludur.'], 400);
+        $updated = $wpdb->update(self::table('clients'), [
+            'name' => $name,
+            'email' => sanitize_email($request->get_param('email')),
+            'phone' => sanitize_text_field($request->get_param('phone')),
+            'tax_number' => sanitize_text_field($request->get_param('tax_number')),
+            'address' => sanitize_textarea_field($request->get_param('address')),
+        ], ['id' => $id], ['%s','%s','%s','%s','%s'], ['%d']);
+        if ($updated === false) return new WP_REST_Response(['message' => 'Müşteri güncellenemedi.'], 500);
+        return rest_ensure_response(['updated' => true, 'id' => $id]);
+    }
 
     public static function client_statement(WP_REST_Request $request): WP_REST_Response {
         global $wpdb;
