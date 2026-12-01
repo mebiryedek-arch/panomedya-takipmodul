@@ -24,13 +24,15 @@ Portal kendi özel arayüzünü kullanır; günlük operasyon için WordPress y�
 - Salon işletmesi oluşturma/listeleme.
 - İşletmeye bağlı sınırsız organizasyon alanı oluşturma/listeleme.
 - İşletme ve alan kayıtlarında kullanım varsa fiziksel silme yerine arşivleme yaklaşımı.
+- Çekim ekibi oluşturma/listeleme ve ekip üyelerini ekleme/listeleme.
+- Ekiplerin zaman aralığı müsaitliğini sorgulayan sunucu tarafı REST uç noktası.
 - WordPress tablo önekiyle yeni ilişkisel tablolar: işletmeler, alanlar, ekipler, ekip üyeleri, iş-ekip bağlantıları, iş tahsilatları, işletme cari hareketleri ve denetim günlüğü.
 - Mevcut eski iş/müşteri/ekip/finans tabloları geçiş sırasında veri kaybını önlemek için korunmuştur.
 
 ## Geliştirme aşamaları
 1. Portal iskeleti ve veri modeli — **kodlandı, gerçek WordPress kurulum testi bekliyor**.
 2. Salon işletmeleri ve organizasyon alanları — **CRUD temel işlemleri kodlandı, gerçek WordPress/MySQL testi bekliyor**.
-3. Ekip yönetimi ve çakışma kontrolü — sıradaki aşama.
+3. Ekip ve ekip üyesi temel CRUD — **kodlandı; iş atama entegrasyonu ve gerçek test bekliyor**.
 4. İş kayıtları ve iş tahsilatları — sıradaki aşama.
 5. Haftalık takvim — sıradaki aşama.
 6. Genel bakış ve raporlar — sıradaki aşama.
