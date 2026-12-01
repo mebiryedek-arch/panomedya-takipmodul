@@ -23,6 +23,9 @@ register_activation_hook(__FILE__, ['PanoMedya_Installer', 'activate']);
 register_deactivation_hook(__FILE__, ['PanoMedya_Portal', 'deactivate']);
 
 add_action('plugins_loaded', static function (): void {
+    if (get_option('pano_medya_db_version') !== PANO_MEDYA_VERSION) {
+        PanoMedya_Installer::activate();
+    }
     PanoMedya_REST::init();
     PanoMedya_Admin::init();
     PanoMedya_Portal::init();
