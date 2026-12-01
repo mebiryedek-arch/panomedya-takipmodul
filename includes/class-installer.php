@@ -195,6 +195,12 @@ final class PanoMedya_Installer {
             'pano_access' => true,
             'pano_manage_jobs' => true,
         ]);
+        $operator = get_role('pano_operator');
+        if ($operator) {
+            foreach (['pano_access', 'pano_manage_jobs'] as $cap) {
+                $operator->add_cap($cap);
+            }
+        }
         $admin = get_role('administrator');
         if ($admin) {
             foreach (['pano_access', 'pano_manage_jobs', 'pano_manage_finance', 'pano_manage_all'] as $cap) {
