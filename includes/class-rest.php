@@ -132,7 +132,7 @@ final class PanoMedya_REST {
         if (!$exists) return new WP_REST_Response(['message'=>'İş kaydı bulunamadı.'],404);
         $wpdb->query('START TRANSACTION');
         $wpdb->delete(self::table('assignments'), ['job_id'=>$job_id], ['%d']);
-        $wpdb->delete(self::table('transactions'), ['job_id'=>$job_id], ['%d']);
+        $wpdb->update(self::table('transactions'), ['job_id'=>null], ['job_id'=>$job_id], ['%d'], ['%d']);
         $deleted = $wpdb->delete(self::table('jobs'), ['id'=>$job_id], ['%d']);
         if (!$deleted) { $wpdb->query('ROLLBACK'); return new WP_REST_Response(['message'=>'İş silinemedi.'],500); }
         $wpdb->query('COMMIT');
