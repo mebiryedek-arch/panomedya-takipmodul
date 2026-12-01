@@ -21,21 +21,59 @@ final class PanoMedya_Portal {
         flush_rewrite_rules();
     }
 
+
+    private static function render_login(): void {
+        status_header(200);
+        nocache_headers();
+        $form = wp_login_form([
+            'echo' => false,
+            'redirect' => home_url('/takip/'),
+            'form_id' => 'pano-login-form',
+            'label_username' => 'Kullanıcı adı',
+            'label_password' => 'Şifre',
+            'label_remember' => 'Oturumumu açık tut',
+            'label_log_in' => 'Giriş yap',
+            'remember' => true,
+        ]);
+        ?><!doctype html>
+<html <?php language_attributes(); ?>>
+<head>
+<meta charset="<?php bloginfo('charset'); ?>">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><?php echo esc_html__('PANO MEDYA Giriş', 'panomedya'); ?></title>
+<?php wp_head(); ?>
+</head>
+<body class="pano-portal-body pano-login-body">
+<main class="pano-login-shell">
+    <section class="pano-login-card">
+        <div class="pano-login-brand"><span class="pano-brand-mark">P</span><div><strong>PANO MEDYA</strong><small>OPERASYON MERKEZİ</small></div></div>
+        <h1>Tekrar hoş geldiniz</h1>
+        <p>Devam etmek için kullanıcı bilgilerinizle giriş yapın.</p>
+        <?php echo $form; // WordPress tarafından oluşturulan giriş formu. ?>
+        <small class="pano-login-foot">Yetkili PANO MEDYA kullanıcılarına özeldir.</small>
+    </section>
+</main>
+<?php wp_footer(); ?>
+</body>
+</html><?php
+    }
+
     public static function render(): void {
         if (!get_query_var('pano_portal')) {
             return;
         }
 
+        wp_enqueue_style('pano-portal', PANO_MEDYA_URL . 'assets/portal.css', [], PANO_MEDYA_VERSION);
+        wp_enqueue_style('pano-portal-ui', PANO_MEDYA_URL . 'assets/portal-ui.css', ['pano-portal'], PANO_MEDYA_VERSION);
+
         if (!is_user_logged_in()) {
-            auth_redirect();
+            self::render_login();
             exit;
         }
         if (!current_user_can('pano_access') && !current_user_can('pano_manage_all')) {
             wp_die(esc_html__('Bu uygulamaya erişim yetkiniz bulunmuyor.', 'panomedya'), esc_html__('Erişim engellendi', 'panomedya'), ['response' => 403]);
         }
 
-        wp_enqueue_style('pano-portal', PANO_MEDYA_URL . 'assets/portal.css', [], PANO_MEDYA_VERSION);
-        wp_enqueue_style('pano-portal-ui', PANO_MEDYA_URL . 'assets/portal-ui.css', ['pano-portal'], PANO_MEDYA_VERSION);
         wp_enqueue_script('pano-portal', PANO_MEDYA_URL . 'assets/portal.js', [], PANO_MEDYA_VERSION, true);
         wp_localize_script('pano-portal', 'PanoPortal', [
             'api' => esc_url_raw(rest_url('panomedya/v1/')),
