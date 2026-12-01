@@ -33,9 +33,9 @@ Portal kendi özel arayüzünü kullanır; günlük operasyon için WordPress y�
 1. Portal iskeleti ve veri modeli — **kodlandı, gerçek WordPress kurulum testi bekliyor**.
 2. Salon işletmeleri ve organizasyon alanları — **CRUD temel işlemleri kodlandı, gerçek WordPress/MySQL testi bekliyor**.
 3. Ekip ve ekip üyesi temel CRUD — **kodlandı; iş atama entegrasyonu ve gerçek test bekliyor**.
-4. İş kayıtları ve iş tahsilatları — sıradaki aşama.
-5. Haftalık takvim — sıradaki aşama.
-6. Genel bakış ve raporlar — sıradaki aşama.
+4. İş kayıtları — **oluşturma, listeleme, durum güncelleme ve silme ekranları kodlandı; işletme/alan, müşteri ve ekip bağlantıları eklendi; ekip çakışma kontrolü sunucu tarafında çalışacak şekilde bağlandı. Gerçek WordPress/MySQL testi bekliyor.**
+5. İş tahsilatları ve cari hesaplar — sıradaki aşama.
+6. Haftalık takvim ve raporlar — sıradaki aşama.
 7. Güvenlik, mobil testler ve tek ZIP teslimi — son aşama.
 
 ## Güvenlik notları
