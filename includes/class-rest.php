@@ -17,6 +17,10 @@ final class PanoMedya_REST {
                 ],
             ],
         ]);
+        register_rest_route('panomedya/v1', '/jobs/(?P<id>\\d+)', [
+            ['methods' => WP_REST_Server::EDITABLE, 'callback' => [self::class, 'update_job'], 'permission_callback' => [self::class, 'can_manage_jobs']],
+            ['methods' => WP_REST_Server::DELETABLE, 'callback' => [self::class, 'delete_job'], 'permission_callback' => [self::class, 'can_manage_jobs']],
+        ]);
         register_rest_route('panomedya/v1', '/calendar', ['methods' => WP_REST_Server::READABLE, 'callback' => [self::class, 'calendar'], 'permission_callback' => [self::class, 'can_manage_jobs'], 'args' => ['from' => ['required' => true, 'type' => 'string'], 'to' => ['required' => true, 'type' => 'string']]]);
         register_rest_route('panomedya/v1', '/clients', [
             ['methods' => WP_REST_Server::READABLE, 'callback' => [self::class, 'list_clients'], 'permission_callback' => [self::class, 'can_manage_jobs']],
@@ -86,6 +90,53 @@ final class PanoMedya_REST {
         }
         $wpdb->query('COMMIT');
         return new WP_REST_Response(['id' => $job_id, 'message' => 'İş ve ekip atamaları oluşturuldu.'], 201);
+    }
+
+
+    public static function update_job(WP_REST_Request $request): WP_REST_Response {
+        global $wpdb;
+        $job_id = absint($request['id']);
+        $existing = $wpdb->get_row($wpdb->prepare("SELECT * FROM " . self::table('jobs') . " WHERE id=%d", $job_id), ARRAY_A);
+        if (!$existing) return new WP_REST_Response(['message' => 'İş kaydı bulunamadı.'], 404);
+        $allowed = ['planned', 'in_progress', 'completed', 'cancelled'];
+        $status = sanitize_key($request->get_param('status') ?? $existing['status']);
+        if (!in_array($status, $allowed, true)) return new WP_REST_Response(['message' => 'Geçersiz iş durumu.'], 400);
+        $title = sanitize_text_field($request->get_param('title') ?? $existing['title']);
+        $location = sanitize_text_field($request->get_param('location') ?? $existing['location']);
+        $notes = sanitize_textarea_field($request->get_param('notes') ?? $existing['notes']);
+        $start = sanitize_text_field($request->get_param('starts_at') ?? $existing['starts_at']);
+        $end = sanitize_text_field($request->get_param('ends_at') ?? $existing['ends_at']);
+        if ($title === '' || !self::valid_datetime($start) || !self::valid_datetime($end) || strtotime($start) >= strtotime($end)) return new WP_REST_Response(['message' => 'İş adı ve geçerli başlangıç/bitiş tarihleri zorunludur.'], 400);
+        $crew_ids = $request->has_param('crew_ids') ? array_values(array_unique(array_filter(array_map('absint', (array) $request->get_param('crew_ids'))))) : null;
+        $wpdb->query('START TRANSACTION');
+        if ($crew_ids !== null) {
+            foreach ($crew_ids as $crew_id) {
+                $conflict = $wpdb->get_var($wpdb->prepare("SELECT a.job_id FROM " . self::table('assignments') . " a INNER JOIN " . self::table('jobs') . " j ON j.id=a.job_id WHERE a.crew_id=%d AND a.job_id<>%d AND j.starts_at < %s AND j.ends_at > %s LIMIT 1 FOR UPDATE", $crew_id, $job_id, $end, $start));
+                if ($conflict) { $wpdb->query('ROLLBACK'); return new WP_REST_Response(['message' => 'Ekip üyesi seçilen saatlerde başka bir çekimde görevli.', 'crew_id' => $crew_id, 'conflict_job_id' => (int) $conflict], 409); }
+            }
+        }
+        $updated = $wpdb->update(self::table('jobs'), ['title'=>$title,'location'=>$location,'notes'=>$notes,'starts_at'=>$start,'ends_at'=>$end,'status'=>$status], ['id'=>$job_id], ['%s','%s','%s','%s','%s','%s'], ['%d']);
+        if ($updated === false) { $wpdb->query('ROLLBACK'); return new WP_REST_Response(['message'=>'İş güncellenemedi.'],500); }
+        if ($crew_ids !== null) {
+            $wpdb->delete(self::table('assignments'), ['job_id'=>$job_id], ['%d']);
+            foreach ($crew_ids as $crew_id) if (!$wpdb->insert(self::table('assignments'), ['job_id'=>$job_id,'crew_id'=>$crew_id], ['%d','%d'])) { $wpdb->query('ROLLBACK'); return new WP_REST_Response(['message'=>'Ekip atamaları güncellenemedi.'],500); }
+        }
+        $wpdb->query('COMMIT');
+        return rest_ensure_response(['id'=>$job_id,'message'=>'İş kaydı güncellendi.']);
+    }
+
+    public static function delete_job(WP_REST_Request $request): WP_REST_Response {
+        global $wpdb;
+        $job_id = absint($request['id']);
+        $exists = $wpdb->get_var($wpdb->prepare("SELECT id FROM " . self::table('jobs') . " WHERE id=%d", $job_id));
+        if (!$exists) return new WP_REST_Response(['message'=>'İş kaydı bulunamadı.'],404);
+        $wpdb->query('START TRANSACTION');
+        $wpdb->delete(self::table('assignments'), ['job_id'=>$job_id], ['%d']);
+        $wpdb->delete(self::table('transactions'), ['job_id'=>$job_id], ['%d']);
+        $deleted = $wpdb->delete(self::table('jobs'), ['id'=>$job_id], ['%d']);
+        if (!$deleted) { $wpdb->query('ROLLBACK'); return new WP_REST_Response(['message'=>'İş silinemedi.'],500); }
+        $wpdb->query('COMMIT');
+        return rest_ensure_response(['id'=>$job_id,'message'=>'İş kaydı silindi.']);
     }
 
     public static function list_clients(WP_REST_Request $request): WP_REST_Response {
