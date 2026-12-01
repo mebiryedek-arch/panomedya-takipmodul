@@ -11,10 +11,6 @@ final class PanoMedya_Businesses {
         return $wpdb->prefix . 'pano_' . $name;
     }
 
-    private static function can_manage(): bool {
-        return current_user_can('pano_manage_jobs') || current_user_can('pano_manage_all');
-    }
-
     public static function routes(): void {
         register_rest_route('panomedya/v1', '/businesses', [
             ['methods' => WP_REST_Server::READABLE, 'callback' => [self::class, 'list_businesses'], 'permission_callback' => [self::class, 'can_manage']],
