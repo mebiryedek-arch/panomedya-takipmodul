@@ -48,7 +48,7 @@ final class PanoMedya_REST {
 
     public static function list_jobs(WP_REST_Request $request): WP_REST_Response {
         global $wpdb;
-        $rows = $wpdb->get_results("SELECT j.*, c.name AS client_name FROM " . self::table('jobs') . " j LEFT JOIN " . self::table('clients') . " c ON c.id=j.client_id ORDER BY j.starts_at DESC LIMIT 200", ARRAY_A);
+        $rows = $wpdb->get_results("SELECT j.*, c.name AS client_name, (SELECT COUNT(*) FROM " . self::table('job_crews') . " jc WHERE jc.job_id=j.id) AS crew_count FROM " . self::table('jobs') . " j LEFT JOIN " . self::table('clients') . " c ON c.id=j.client_id WHERE j.is_archived=0 ORDER BY j.starts_at ASC LIMIT 300", ARRAY_A);
         return rest_ensure_response($rows ?: []);
     }
 
@@ -98,7 +98,7 @@ final class PanoMedya_REST {
         $job_id = absint($request['id']);
         $existing = $wpdb->get_row($wpdb->prepare("SELECT * FROM " . self::table('jobs') . " WHERE id=%d", $job_id), ARRAY_A);
         if (!$existing) return new WP_REST_Response(['message' => 'İş kaydı bulunamadı.'], 404);
-        $allowed = ['planned', 'in_progress', 'completed', 'cancelled'];
+        $allowed = ['new', 'planned', 'crew_assigned', 'shot', 'completed', 'cancelled', 'in_progress'];
         $status = sanitize_key($request->get_param('status') ?? $existing['status']);
         if (!in_array($status, $allowed, true)) return new WP_REST_Response(['message' => 'Geçersiz iş durumu.'], 400);
         $title = sanitize_text_field($request->get_param('title') ?? $existing['title']);
