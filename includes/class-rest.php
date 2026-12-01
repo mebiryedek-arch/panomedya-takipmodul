@@ -2,56 +2,40 @@
 defined('ABSPATH') || exit;
 
 final class PanoMedya_REST {
-    public static function init(): void {
-        add_action('rest_api_init', [self::class, 'routes']);
-    }
+    public static function init(): void { add_action('rest_api_init', [self::class, 'routes']); }
 
     public static function routes(): void {
         register_rest_route('panomedya/v1', '/jobs', [
-            [
-                'methods' => WP_REST_Server::READABLE,
-                'callback' => [self::class, 'list_jobs'],
-                'permission_callback' => [self::class, 'can_manage_jobs'],
-            ],
-            [
-                'methods' => WP_REST_Server::CREATABLE,
-                'callback' => [self::class, 'create_job'],
-                'permission_callback' => [self::class, 'can_manage_jobs'],
+            ['methods' => WP_REST_Server::READABLE, 'callback' => [self::class, 'list_jobs'], 'permission_callback' => [self::class, 'can_manage_jobs']],
+            ['methods' => WP_REST_Server::CREATABLE, 'callback' => [self::class, 'create_job'], 'permission_callback' => [self::class, 'can_manage_jobs'],
                 'args' => [
                     'title' => ['required' => true, 'type' => 'string', 'sanitize_callback' => 'sanitize_text_field'],
-                    'starts_at' => ['required' => true, 'type' => 'string'],
-                    'ends_at' => ['required' => true, 'type' => 'string'],
-                    'client_id' => ['type' => 'integer', 'default' => 0],
-                    'location' => ['type' => 'string', 'sanitize_callback' => 'sanitize_text_field'],
-                    'budget' => ['type' => 'number', 'default' => 0],
-                    'notes' => ['type' => 'string', 'sanitize_callback' => 'sanitize_textarea_field'],
+                    'starts_at' => ['required' => true, 'type' => 'string'], 'ends_at' => ['required' => true, 'type' => 'string'],
+                    'client_id' => ['type' => 'integer', 'default' => 0], 'location' => ['type' => 'string', 'sanitize_callback' => 'sanitize_text_field'],
+                    'budget' => ['type' => 'number', 'default' => 0], 'notes' => ['type' => 'string', 'sanitize_callback' => 'sanitize_textarea_field'],
+                    'crew_ids' => ['type' => 'array', 'items' => ['type' => 'integer'], 'default' => []],
                 ],
             ],
         ]);
-        register_rest_route('panomedya/v1', '/calendar', [
-            'methods' => WP_REST_Server::READABLE,
-            'callback' => [self::class, 'calendar'],
-            'permission_callback' => [self::class, 'can_manage_jobs'],
-            'args' => [
-                'from' => ['required' => true, 'type' => 'string'],
-                'to' => ['required' => true, 'type' => 'string'],
-            ],
+        register_rest_route('panomedya/v1', '/calendar', ['methods' => WP_REST_Server::READABLE, 'callback' => [self::class, 'calendar'], 'permission_callback' => [self::class, 'can_manage_jobs'], 'args' => ['from' => ['required' => true, 'type' => 'string'], 'to' => ['required' => true, 'type' => 'string']]]);
+        register_rest_route('panomedya/v1', '/clients', [
+            ['methods' => WP_REST_Server::READABLE, 'callback' => [self::class, 'list_clients'], 'permission_callback' => [self::class, 'can_manage_jobs']],
+            ['methods' => WP_REST_Server::CREATABLE, 'callback' => [self::class, 'create_client'], 'permission_callback' => [self::class, 'can_manage_jobs']],
         ]);
-        register_rest_route('panomedya/v1', '/finance/summary', [
-            'methods' => WP_REST_Server::READABLE,
-            'callback' => [self::class, 'finance_summary'],
-            'permission_callback' => static fn() => current_user_can('pano_manage_finance'),
+        register_rest_route('panomedya/v1', '/crew', [
+            ['methods' => WP_REST_Server::READABLE, 'callback' => [self::class, 'list_crew'], 'permission_callback' => [self::class, 'can_manage_jobs']],
+            ['methods' => WP_REST_Server::CREATABLE, 'callback' => [self::class, 'create_crew'], 'permission_callback' => [self::class, 'can_manage_jobs']],
         ]);
+        register_rest_route('panomedya/v1', '/transactions', [
+            ['methods' => WP_REST_Server::READABLE, 'callback' => [self::class, 'list_transactions'], 'permission_callback' => [self::class, 'can_manage_finance']],
+            ['methods' => WP_REST_Server::CREATABLE, 'callback' => [self::class, 'create_transaction'], 'permission_callback' => [self::class, 'can_manage_finance']],
+        ]);
+        register_rest_route('panomedya/v1', '/finance/summary', ['methods' => WP_REST_Server::READABLE, 'callback' => [self::class, 'finance_summary'], 'permission_callback' => [self::class, 'can_manage_finance']]);
     }
 
-    public static function can_manage_jobs(): bool {
-        return current_user_can('pano_manage_jobs') || current_user_can('pano_manage_all');
-    }
-
-    private static function table(string $name): string {
-        global $wpdb;
-        return $wpdb->prefix . 'pano_' . $name;
-    }
+    public static function can_manage_jobs(): bool { return current_user_can('pano_manage_jobs') || current_user_can('pano_manage_all'); }
+    public static function can_manage_finance(): bool { return current_user_can('pano_manage_finance') || current_user_can('pano_manage_all'); }
+    private static function table(string $name): string { global $wpdb; return $wpdb->prefix . 'pano_' . $name; }
 
     public static function list_jobs(WP_REST_Request $request): WP_REST_Response {
         global $wpdb;
@@ -61,67 +45,96 @@ final class PanoMedya_REST {
 
     public static function calendar(WP_REST_Request $request): WP_REST_Response {
         global $wpdb;
-        $from = sanitize_text_field($request['from']);
-        $to = sanitize_text_field($request['to']);
-        if (!self::valid_datetime($from) || !self::valid_datetime($to) || strtotime($from) >= strtotime($to)) {
-            return new WP_REST_Response(['message' => 'Geçersiz tarih aralığı.'], 400);
-        }
-        $sql = $wpdb->prepare(
-            "SELECT id,title,status,location,starts_at,ends_at FROM " . self::table('jobs') . " WHERE starts_at < %s AND ends_at > %s ORDER BY starts_at",
-            $to, $from
-        );
+        $from = sanitize_text_field($request['from']); $to = sanitize_text_field($request['to']);
+        if (!self::valid_datetime($from) || !self::valid_datetime($to) || strtotime($from) >= strtotime($to)) return new WP_REST_Response(['message' => 'Geçersiz tarih aralığı.'], 400);
+        $sql = $wpdb->prepare("SELECT id,title,status,location,starts_at,ends_at FROM " . self::table('jobs') . " WHERE starts_at < %s AND ends_at > %s ORDER BY starts_at", $to, $from);
         return rest_ensure_response($wpdb->get_results($sql, ARRAY_A) ?: []);
     }
 
     public static function create_job(WP_REST_Request $request): WP_REST_Response {
         global $wpdb;
-        $start = sanitize_text_field($request['starts_at']);
-        $end = sanitize_text_field($request['ends_at']);
-        if (!self::valid_datetime($start) || !self::valid_datetime($end) || strtotime($start) >= strtotime($end)) {
-            return new WP_REST_Response(['message' => 'Başlangıç ve bitiş tarihleri geçerli olmalı.'], 400);
-        }
+        $start = sanitize_text_field($request['starts_at']); $end = sanitize_text_field($request['ends_at']);
+        if (!self::valid_datetime($start) || !self::valid_datetime($end) || strtotime($start) >= strtotime($end)) return new WP_REST_Response(['message' => 'Başlangıç ve bitiş tarihleri geçerli olmalı.'], 400);
+        $crew_ids = array_values(array_unique(array_filter(array_map('absint', (array) $request['crew_ids']))));
         $wpdb->query('START TRANSACTION');
-        $wpdb->get_var($wpdb->prepare(
-            "SELECT id FROM " . self::table('jobs') . " WHERE starts_at < %s AND ends_at > %s FOR UPDATE",
-            $end, $start
-        ));
-        $conflict = $wpdb->get_var($wpdb->prepare(
-            "SELECT id FROM " . self::table('jobs') . " WHERE starts_at < %s AND ends_at > %s LIMIT 1",
-            $end, $start
-        ));
-        if ($conflict) {
-            $wpdb->query('ROLLBACK');
-            return new WP_REST_Response(['message' => 'Bu zaman aralığında başka bir iş bulunuyor.', 'conflict_job_id' => (int) $conflict], 409);
+        foreach ($crew_ids as $crew_id) {
+            $conflict = $wpdb->get_var($wpdb->prepare(
+                "SELECT a.job_id FROM " . self::table('assignments') . " a INNER JOIN " . self::table('jobs') . " j ON j.id=a.job_id WHERE a.crew_id=%d AND j.starts_at < %s AND j.ends_at > %s LIMIT 1 FOR UPDATE",
+                $crew_id, $end, $start
+            ));
+            if ($conflict) {
+                $wpdb->query('ROLLBACK');
+                return new WP_REST_Response(['message' => 'Ekip üyesi seçilen saatlerde başka bir çekimde görevli.', 'crew_id' => $crew_id, 'conflict_job_id' => (int) $conflict], 409);
+            }
         }
         $ok = $wpdb->insert(self::table('jobs'), [
-            'title' => sanitize_text_field($request['title']),
-            'client_id' => absint($request['client_id']),
-            'location' => sanitize_text_field($request['location']),
-            'starts_at' => $start,
-            'ends_at' => $end,
-            'budget' => max(0, (float) $request['budget']),
-            'notes' => sanitize_textarea_field($request['notes']),
+            'title' => sanitize_text_field($request['title']), 'client_id' => absint($request['client_id']),
+            'location' => sanitize_text_field($request['location']), 'starts_at' => $start, 'ends_at' => $end,
+            'budget' => max(0, (float) $request['budget']), 'notes' => sanitize_textarea_field($request['notes']),
             'created_by' => get_current_user_id(),
         ], ['%s','%d','%s','%s','%s','%f','%s','%d']);
-        if (!$ok) {
-            $wpdb->query('ROLLBACK');
-            return new WP_REST_Response(['message' => 'İş kaydedilemedi.'], 500);
+        if (!$ok) { $wpdb->query('ROLLBACK'); return new WP_REST_Response(['message' => 'İş kaydedilemedi.'], 500); }
+        $job_id = (int) $wpdb->insert_id;
+        foreach ($crew_ids as $crew_id) {
+            $assigned = $wpdb->insert(self::table('assignments'), ['job_id' => $job_id, 'crew_id' => $crew_id], ['%d','%d']);
+            if (!$assigned) { $wpdb->query('ROLLBACK'); return new WP_REST_Response(['message' => 'Ekip ataması kaydedilemedi.'], 500); }
         }
-        $id = (int) $wpdb->insert_id;
         $wpdb->query('COMMIT');
-        return new WP_REST_Response(['id' => $id, 'message' => 'İş oluşturuldu.'], 201);
+        return new WP_REST_Response(['id' => $job_id, 'message' => 'İş ve ekip atamaları oluşturuldu.'], 201);
+    }
+
+    public static function list_clients(WP_REST_Request $request): WP_REST_Response {
+        global $wpdb; return rest_ensure_response($wpdb->get_results("SELECT id,name,email,phone,tax_number,address FROM " . self::table('clients') . " ORDER BY name LIMIT 500", ARRAY_A) ?: []);
+    }
+    public static function create_client(WP_REST_Request $request): WP_REST_Response {
+        global $wpdb;
+        $name = sanitize_text_field($request->get_param('name'));
+        if ($name === '') return new WP_REST_Response(['message' => 'Müşteri adı zorunludur.'], 400);
+        $ok = $wpdb->insert(self::table('clients'), [
+            'name' => $name, 'email' => sanitize_email($request->get_param('email')),
+            'phone' => sanitize_text_field($request->get_param('phone')), 'tax_number' => sanitize_text_field($request->get_param('tax_number')),
+            'address' => sanitize_textarea_field($request->get_param('address')),
+        ], ['%s','%s','%s','%s','%s']);
+        return $ok ? new WP_REST_Response(['id' => (int) $wpdb->insert_id], 201) : new WP_REST_Response(['message' => 'Müşteri kaydedilemedi.'], 500);
+    }
+
+    public static function list_crew(WP_REST_Request $request): WP_REST_Response {
+        global $wpdb; return rest_ensure_response($wpdb->get_results("SELECT id,name,role,email,phone,active FROM " . self::table('crew') . " WHERE active=1 ORDER BY name LIMIT 500", ARRAY_A) ?: []);
+    }
+    public static function create_crew(WP_REST_Request $request): WP_REST_Response {
+        global $wpdb;
+        $name = sanitize_text_field($request->get_param('name')); $role = sanitize_text_field($request->get_param('role'));
+        if ($name === '' || $role === '') return new WP_REST_Response(['message' => 'Ekip üyesi adı ve görevi zorunludur.'], 400);
+        $ok = $wpdb->insert(self::table('crew'), ['name' => $name, 'role' => $role, 'email' => sanitize_email($request->get_param('email')), 'phone' => sanitize_text_field($request->get_param('phone'))], ['%s','%s','%s','%s']);
+        return $ok ? new WP_REST_Response(['id' => (int) $wpdb->insert_id], 201) : new WP_REST_Response(['message' => 'Ekip üyesi kaydedilemedi.'], 500);
+    }
+
+    public static function list_transactions(WP_REST_Request $request): WP_REST_Response {
+        global $wpdb;
+        $sql = "SELECT t.*, c.name AS client_name, j.title AS job_title FROM " . self::table('transactions') . " t LEFT JOIN " . self::table('clients') . " c ON c.id=t.client_id LEFT JOIN " . self::table('jobs') . " j ON j.id=t.job_id ORDER BY t.transaction_date DESC, t.id DESC LIMIT 500";
+        return rest_ensure_response($wpdb->get_results($sql, ARRAY_A) ?: []);
+    }
+    public static function create_transaction(WP_REST_Request $request): WP_REST_Response {
+        global $wpdb;
+        $kind = sanitize_key($request->get_param('kind'));
+        $amount = (float) $request->get_param('amount');
+        $date = sanitize_text_field($request->get_param('transaction_date'));
+        if (!in_array($kind, ['income','expense'], true) || $amount <= 0 || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) return new WP_REST_Response(['message' => 'Tür, pozitif tutar ve geçerli tarih girilmelidir.'], 400);
+        $ok = $wpdb->insert(self::table('transactions'), [
+            'job_id' => absint($request->get_param('job_id')), 'client_id' => absint($request->get_param('client_id')),
+            'kind' => $kind, 'category' => sanitize_text_field($request->get_param('category') ?: 'general'),
+            'amount' => $amount, 'transaction_date' => $date, 'method' => sanitize_text_field($request->get_param('method')),
+            'reference_no' => sanitize_text_field($request->get_param('reference_no')),
+            'description' => sanitize_textarea_field($request->get_param('description')), 'created_by' => get_current_user_id(),
+        ], ['%d','%d','%s','%s','%f','%s','%s','%s','%s','%d']);
+        return $ok ? new WP_REST_Response(['id' => (int) $wpdb->insert_id], 201) : new WP_REST_Response(['message' => 'Finans kaydı eklenemedi.'], 500);
     }
 
     public static function finance_summary(): WP_REST_Response {
-        global $wpdb;
-        $table = self::table('transactions');
+        global $wpdb; $table = self::table('transactions');
         $income = (float) $wpdb->get_var("SELECT COALESCE(SUM(amount),0) FROM $table WHERE kind='income'");
         $expense = (float) $wpdb->get_var("SELECT COALESCE(SUM(amount),0) FROM $table WHERE kind='expense'");
-        return rest_ensure_response([
-            'income' => $income,
-            'expense' => $expense,
-            'balance' => $income - $expense,
-        ]);
+        return rest_ensure_response(['income' => $income, 'expense' => $expense, 'balance' => $income - $expense]);
     }
 
     private static function valid_datetime(string $value): bool {
