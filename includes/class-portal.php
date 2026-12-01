@@ -7,6 +7,9 @@ final class PanoMedya_Portal {
         add_action('template_redirect', [self::class, 'serve_service_worker'], -1);
         add_filter('query_vars', [self::class, 'query_vars']);
         add_action('template_redirect', [self::class, 'render'], 0);
+        add_action('admin_init', [self::class, 'keep_portal_users_out_of_admin']);
+        add_action('login_init', [self::class, 'route_wp_login_to_portal']);
+        add_filter('show_admin_bar', [self::class, 'hide_admin_bar']);
     }
 
     public static function register_rewrite(): void {
@@ -35,24 +38,55 @@ final class PanoMedya_Portal {
     }
 
 
+    public static function keep_portal_users_out_of_admin(): void {
+        if (is_user_logged_in() && !current_user_can('manage_options')) {
+            wp_safe_redirect(home_url('/takip/'));
+            exit;
+        }
+    }
+
+    public static function route_wp_login_to_portal(): void {
+        $action = isset($_REQUEST['action']) ? sanitize_key(wp_unslash($_REQUEST['action'])) : 'login';
+        if ($action === 'logout') { return; }
+        if (!current_user_can('manage_options')) {
+            wp_safe_redirect(home_url('/takip/'));
+            exit;
+        }
+    }
+
+    public static function hide_admin_bar(bool $show): bool {
+        return current_user_can('manage_options') ? $show : false;
+    }
+
     private static function render_login(): void {
         status_header(200);
         nocache_headers();
-        $form = wp_login_form([
-            'echo' => false,
-            'redirect' => home_url('/takip/'),
-            'form_id' => 'pano-login-form',
-            'label_username' => 'Kullanıcı adı',
-            'label_password' => 'Şifre',
-            'label_remember' => 'Oturumumu açık tut',
-            'label_log_in' => 'Giriş yap',
-            'remember' => true,
-        ]);
+        $error = '';
+        if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['pano_portal_login'])) {
+            $nonce = isset($_POST['_pano_login_nonce']) ? sanitize_text_field(wp_unslash($_POST['_pano_login_nonce'])) : '';
+            if (!wp_verify_nonce($nonce, 'pano_portal_login')) {
+                $error = 'Oturum doğrulanamadı. Lütfen tekrar deneyin.';
+            } else {
+                $creds = [
+                    'user_login' => isset($_POST['log']) ? sanitize_text_field(wp_unslash($_POST['log'])) : '',
+                    'user_password' => isset($_POST['pwd']) ? (string) wp_unslash($_POST['pwd']) : '',
+                    'remember' => !empty($_POST['rememberme']),
+                ];
+                $user = wp_signon($creds, is_ssl());
+                if (is_wp_error($user)) {
+                    $error = 'Kullanıcı adı veya şifre hatalı.';
+                } else {
+                    wp_safe_redirect(home_url('/takip/'));
+                    exit;
+                }
+            }
+        }
         ?><!doctype html>
 <html <?php language_attributes(); ?>>
 <head>
 <meta charset="<?php bloginfo('charset'); ?>">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14243d">
 <title><?php echo esc_html__('PANO MEDYA Giriş', 'panomedya'); ?></title>
 <?php wp_head(); ?>
 </head>
@@ -61,9 +95,18 @@ final class PanoMedya_Portal {
     <section class="pano-login-card">
         <div class="pano-login-brand"><span class="pano-brand-mark">P</span><div><strong>PANO MEDYA</strong><small>OPERASYON MERKEZİ</small></div></div>
         <h1>Tekrar hoş geldiniz</h1>
-        <p>Devam etmek için kullanıcı bilgilerinizle giriş yapın.</p>
-        <?php echo $form; // WordPress tarafından oluşturulan giriş formu. ?>
-        <small class="pano-login-foot">Yetkili PANO MEDYA kullanıcılarına özeldir.</small>
+        <p>Devam etmek için PANO MEDYA kullanıcı bilgilerinizle giriş yapın.</p>
+        <?php if ($error) : ?><p class="pano-login-error" role="alert"><?php echo esc_html($error); ?></p><?php endif; ?>
+        <form id="pano-login-form" method="post" action="<?php echo esc_url(home_url('/takip/')); ?>">
+            <label for="pano-login-user">Kullanıcı adı</label>
+            <input id="pano-login-user" name="log" type="text" autocomplete="username" required>
+            <label for="pano-login-password">Şifre</label>
+            <input id="pano-login-password" name="pwd" type="password" autocomplete="current-password" required>
+            <label class="pano-login-remember"><input name="rememberme" type="checkbox" value="1"> Oturumumu açık tut</label>
+            <?php wp_nonce_field('pano_portal_login', '_pano_login_nonce'); ?>
+            <button type="submit" name="pano_portal_login" value="1">Giriş yap</button>
+        </form>
+        <small class="pano-login-foot">PANO MEDYA Operasyon Portalı</small>
     </section>
 </main>
 <?php wp_footer(); ?>
