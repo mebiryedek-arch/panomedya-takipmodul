@@ -57,7 +57,7 @@ final class PanoMedya_REST {
         global $wpdb;
         $from = sanitize_text_field($request['from']); $to = sanitize_text_field($request['to']);
         if (!self::valid_datetime($from) || !self::valid_datetime($to) || strtotime($from) >= strtotime($to)) return new WP_REST_Response(['message' => 'Geçersiz tarih aralığı.'], 400);
-        $sql = $wpdb->prepare("SELECT id,title,status,location,starts_at,ends_at FROM " . self::table('jobs') . " WHERE starts_at < %s AND ends_at > %s ORDER BY starts_at", $to, $from);
+        $sql = $wpdb->prepare("SELECT id,title,status,location,starts_at,ends_at FROM " . self::table('jobs') . " WHERE is_archived=0 AND status<>'cancelled' AND starts_at < %s AND ends_at > %s ORDER BY starts_at", $to, $from);
         return rest_ensure_response($wpdb->get_results($sql, ARRAY_A) ?: []);
     }
 
