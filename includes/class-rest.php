@@ -131,6 +131,7 @@ final class PanoMedya_REST {
         $venue_id = absint($request->get_param('venue_id') ?? $existing['venue_id']);
         $job_type = sanitize_key($request->get_param('job_type') ?? $existing['job_type']);
         $agreed_fee = max(0, (float) ($request->get_param('agreed_fee') ?? $existing['agreed_fee']));
+        $budget = max(0, (float) ($request->get_param('budget') ?? $existing['budget']));
         $crew_preference = sanitize_key($request->get_param('crew_preference') ?? ($existing['crew_preference'] ?? 'any'));
         if (!in_array($crew_preference, ['any','female_only','male_only'], true)) return new WP_REST_Response(['message'=>'Geçersiz ekip tercihi.'],400);
         if ($business_id && !$wpdb->get_var($wpdb->prepare("SELECT id FROM ".self::table('businesses')." WHERE id=%d AND is_active=1", $business_id))) return new WP_REST_Response(['message'=>'Seçilen işletme bulunamadı veya pasif.'],400);
@@ -155,7 +156,7 @@ final class PanoMedya_REST {
                 if ($conflict) { $wpdb->query('ROLLBACK'); return new WP_REST_Response(['message' => 'Ekip üyesi seçilen saatlerde başka bir çekimde görevli.', 'crew_id' => $crew_id, 'conflict_job_id' => (int) $conflict], 409); }
             }
         }
-        $updated = $wpdb->update(self::table('jobs'), ['title'=>$title,'client_id'=>$client_id,'business_id'=>$business_id,'venue_id'=>$venue_id,'job_type'=>$job_type,'crew_preference'=>$crew_preference,'agreed_fee'=>$agreed_fee,'location'=>$location,'notes'=>$notes,'starts_at'=>$start,'ends_at'=>$end,'status'=>$status], ['id'=>$job_id], ['%s','%d','%d','%d','%s','%s','%f','%s','%s','%s','%s','%s'], ['%d']);
+        $updated = $wpdb->update(self::table('jobs'), ['title'=>$title,'client_id'=>$client_id,'business_id'=>$business_id,'venue_id'=>$venue_id,'job_type'=>$job_type,'crew_preference'=>$crew_preference,'agreed_fee'=>$agreed_fee,'budget'=>$budget,'location'=>$location,'notes'=>$notes,'starts_at'=>$start,'ends_at'=>$end,'status'=>$status], ['id'=>$job_id], ['%s','%d','%d','%d','%s','%s','%f','%f','%s','%s','%s','%s'], ['%d']);
         if ($updated === false) { $wpdb->query('ROLLBACK'); return new WP_REST_Response(['message'=>'İş güncellenemedi.'],500); }
         if ($crew_ids !== null) {
             $wpdb->delete(self::table('job_crews'), ['job_id'=>$job_id], ['%d']);
