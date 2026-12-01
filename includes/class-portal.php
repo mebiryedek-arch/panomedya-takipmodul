@@ -35,6 +35,7 @@ final class PanoMedya_Portal {
         }
 
         wp_enqueue_style('pano-portal', PANO_MEDYA_URL . 'assets/portal.css', [], PANO_MEDYA_VERSION);
+        wp_enqueue_style('pano-portal-ui', PANO_MEDYA_URL . 'assets/portal-ui.css', ['pano-portal'], PANO_MEDYA_VERSION);
         wp_enqueue_script('pano-portal', PANO_MEDYA_URL . 'assets/portal.js', [], PANO_MEDYA_VERSION, true);
         wp_localize_script('pano-portal', 'PanoPortal', [
             'api' => esc_url_raw(rest_url('panomedya/v1/')),
