@@ -28,7 +28,6 @@ add_action('plugins_loaded', static function (): void {
         PanoMedya_Installer::activate();
     }
     PanoMedya_REST::init();
-    PanoMedya_Admin::init();
     PanoMedya_Portal::init();
     PanoMedya_Businesses::init();
 });
