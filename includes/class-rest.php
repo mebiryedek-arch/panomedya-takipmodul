@@ -11,8 +11,9 @@ final class PanoMedya_REST {
                 'args' => [
                     'title' => ['required' => true, 'type' => 'string', 'sanitize_callback' => 'sanitize_text_field'],
                     'starts_at' => ['required' => true, 'type' => 'string'], 'ends_at' => ['required' => true, 'type' => 'string'],
-                    'client_id' => ['type' => 'integer', 'default' => 0], 'location' => ['type' => 'string', 'sanitize_callback' => 'sanitize_text_field'],
-                    'budget' => ['type' => 'number', 'default' => 0], 'notes' => ['type' => 'string', 'sanitize_callback' => 'sanitize_textarea_field'],
+                    'client_id' => ['type' => 'integer', 'default' => 0], 'business_id' => ['type' => 'integer', 'default' => 0], 'venue_id' => ['type' => 'integer', 'default' => 0],
+                    'job_type' => ['type' => 'string', 'default' => 'other', 'sanitize_callback' => 'sanitize_key'], 'location' => ['type' => 'string', 'sanitize_callback' => 'sanitize_text_field'],
+                    'agreed_fee' => ['type' => 'number', 'default' => 0], 'budget' => ['type' => 'number', 'default' => 0], 'notes' => ['type' => 'string', 'sanitize_callback' => 'sanitize_textarea_field'],
                     'crew_ids' => ['type' => 'array', 'items' => ['type' => 'integer'], 'default' => []],
                 ],
             ],
@@ -48,7 +49,7 @@ final class PanoMedya_REST {
 
     public static function list_jobs(WP_REST_Request $request): WP_REST_Response {
         global $wpdb;
-        $rows = $wpdb->get_results("SELECT j.*, c.name AS client_name, (SELECT COUNT(*) FROM " . self::table('assignments') . " jc WHERE jc.job_id=j.id) AS crew_count FROM " . self::table('jobs') . " j LEFT JOIN " . self::table('clients') . " c ON c.id=j.client_id WHERE j.is_archived=0 ORDER BY j.starts_at ASC LIMIT 300", ARRAY_A);
+        $rows = $wpdb->get_results("SELECT j.*, c.name AS client_name, (SELECT COUNT(*) FROM " . self::table('job_crews') . " jc WHERE jc.job_id=j.id) AS crew_count FROM " . self::table('jobs') . " j LEFT JOIN " . self::table('clients') . " c ON c.id=j.client_id WHERE j.is_archived=0 ORDER BY j.starts_at ASC LIMIT 300", ARRAY_A);
         return rest_ensure_response($rows ?: []);
     }
 
@@ -68,7 +69,7 @@ final class PanoMedya_REST {
         $wpdb->query('START TRANSACTION');
         foreach ($crew_ids as $crew_id) {
             $conflict = $wpdb->get_var($wpdb->prepare(
-                "SELECT a.job_id FROM " . self::table('assignments') . " a INNER JOIN " . self::table('jobs') . " j ON j.id=a.job_id WHERE a.crew_id=%d AND j.starts_at < %s AND j.ends_at > %s LIMIT 1 FOR UPDATE",
+                "SELECT a.job_id FROM " . self::table('job_crews') . " a INNER JOIN " . self::table('jobs') . " j ON j.id=a.job_id WHERE a.crew_id=%d AND j.starts_at < %s AND j.ends_at > %s LIMIT 1 FOR UPDATE",
                 $crew_id, $end, $start
             ));
             if ($conflict) {
@@ -78,14 +79,16 @@ final class PanoMedya_REST {
         }
         $ok = $wpdb->insert(self::table('jobs'), [
             'title' => sanitize_text_field($request['title']), 'client_id' => absint($request['client_id']),
-            'location' => sanitize_text_field($request['location']), 'starts_at' => $start, 'ends_at' => $end,
+            'business_id' => absint($request['business_id']), 'venue_id' => absint($request['venue_id']),
+            'job_type' => sanitize_key($request['job_type'] ?: 'other'), 'location' => sanitize_text_field($request['location']),
+            'starts_at' => $start, 'ends_at' => $end, 'agreed_fee' => max(0, (float) $request['agreed_fee']),
             'budget' => max(0, (float) $request['budget']), 'notes' => sanitize_textarea_field($request['notes']),
             'created_by' => get_current_user_id(),
-        ], ['%s','%d','%s','%s','%s','%f','%s','%d']);
+        ], ['%s','%d','%d','%d','%s','%s','%s','%f','%f','%s','%d']);
         if (!$ok) { $wpdb->query('ROLLBACK'); return new WP_REST_Response(['message' => 'İş kaydedilemedi.'], 500); }
         $job_id = (int) $wpdb->insert_id;
         foreach ($crew_ids as $crew_id) {
-            $assigned = $wpdb->insert(self::table('assignments'), ['job_id' => $job_id, 'crew_id' => $crew_id], ['%d','%d']);
+            $assigned = $wpdb->insert(self::table('job_crews'), ['job_id' => $job_id, 'crew_id' => $crew_id], ['%d','%d']);
             if (!$assigned) { $wpdb->query('ROLLBACK'); return new WP_REST_Response(['message' => 'Ekip ataması kaydedilemedi.'], 500); }
         }
         $wpdb->query('COMMIT');
@@ -104,6 +107,11 @@ final class PanoMedya_REST {
         $title = sanitize_text_field($request->get_param('title') ?? $existing['title']);
         $location = sanitize_text_field($request->get_param('location') ?? $existing['location']);
         $notes = sanitize_textarea_field($request->get_param('notes') ?? $existing['notes']);
+        $client_id = absint($request->get_param('client_id') ?? $existing['client_id']);
+        $business_id = absint($request->get_param('business_id') ?? $existing['business_id']);
+        $venue_id = absint($request->get_param('venue_id') ?? $existing['venue_id']);
+        $job_type = sanitize_key($request->get_param('job_type') ?? $existing['job_type']);
+        $agreed_fee = max(0, (float) ($request->get_param('agreed_fee') ?? $existing['agreed_fee']));
         $start = sanitize_text_field($request->get_param('starts_at') ?? $existing['starts_at']);
         $end = sanitize_text_field($request->get_param('ends_at') ?? $existing['ends_at']);
         if ($title === '' || !self::valid_datetime($start) || !self::valid_datetime($end) || strtotime($start) >= strtotime($end)) return new WP_REST_Response(['message' => 'İş adı ve geçerli başlangıç/bitiş tarihleri zorunludur.'], 400);
@@ -118,8 +126,8 @@ final class PanoMedya_REST {
         $updated = $wpdb->update(self::table('jobs'), ['title'=>$title,'location'=>$location,'notes'=>$notes,'starts_at'=>$start,'ends_at'=>$end,'status'=>$status], ['id'=>$job_id], ['%s','%s','%s','%s','%s','%s'], ['%d']);
         if ($updated === false) { $wpdb->query('ROLLBACK'); return new WP_REST_Response(['message'=>'İş güncellenemedi.'],500); }
         if ($crew_ids !== null) {
-            $wpdb->delete(self::table('assignments'), ['job_id'=>$job_id], ['%d']);
-            foreach ($crew_ids as $crew_id) if (!$wpdb->insert(self::table('assignments'), ['job_id'=>$job_id,'crew_id'=>$crew_id], ['%d','%d'])) { $wpdb->query('ROLLBACK'); return new WP_REST_Response(['message'=>'Ekip atamaları güncellenemedi.'],500); }
+            $wpdb->delete(self::table('job_crews'), ['job_id'=>$job_id], ['%d']);
+            foreach ($crew_ids as $crew_id) if (!$wpdb->insert(self::table('job_crews'), ['job_id'=>$job_id,'crew_id'=>$crew_id], ['%d','%d'])) { $wpdb->query('ROLLBACK'); return new WP_REST_Response(['message'=>'Ekip atamaları güncellenemedi.'],500); }
         }
         $wpdb->query('COMMIT');
         return rest_ensure_response(['id'=>$job_id,'message'=>'İş kaydı güncellendi.']);
