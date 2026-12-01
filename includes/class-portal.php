@@ -1,0 +1,86 @@
+<?php
+defined('ABSPATH') || exit;
+
+final class PanoMedya_Portal {
+    public static function init(): void {
+        add_action('init', [self::class, 'register_rewrite']);
+        add_filter('query_vars', [self::class, 'query_vars']);
+        add_action('template_redirect', [self::class, 'render'], 0);
+    }
+
+    public static function register_rewrite(): void {
+        add_rewrite_rule('^takip/?$', 'index.php?pano_portal=1', 'top');
+    }
+
+    public static function query_vars(array $vars): array {
+        $vars[] = 'pano_portal';
+        return $vars;
+    }
+
+    public static function deactivate(): void {
+        flush_rewrite_rules();
+    }
+
+    public static function render(): void {
+        if (!get_query_var('pano_portal')) {
+            return;
+        }
+
+        if (!is_user_logged_in()) {
+            auth_redirect();
+            exit;
+        }
+        if (!current_user_can('pano_access') && !current_user_can('pano_manage_all')) {
+            wp_die(esc_html__('Bu uygulamaya erişim yetkiniz bulunmuyor.', 'panomedya'), esc_html__('Erişim engellendi', 'panomedya'), ['response' => 403]);
+        }
+
+        wp_enqueue_style('pano-portal', PANO_MEDYA_URL . 'assets/portal.css', [], PANO_MEDYA_VERSION);
+        wp_enqueue_script('pano-portal', PANO_MEDYA_URL . 'assets/portal.js', [], PANO_MEDYA_VERSION, true);
+        wp_localize_script('pano-portal', 'PanoPortal', [
+            'api' => esc_url_raw(rest_url('panomedya/v1/')),
+            'nonce' => wp_create_nonce('wp_rest'),
+            'canFinance' => current_user_can('pano_manage_finance') || current_user_can('pano_manage_all'),
+            'user' => wp_get_current_user()->display_name,
+            'logout' => wp_logout_url(home_url('/takip/')),
+        ]);
+
+        status_header(200);
+        nocache_headers();
+        ?><!doctype html>
+<html <?php language_attributes(); ?>>
+<head>
+<meta charset="<?php bloginfo('charset'); ?>">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><?php echo esc_html__('PANO MEDYA Takip', 'panomedya'); ?></title>
+<?php wp_head(); ?>
+</head>
+<body class="pano-portal-body">
+<div class="pano-app" id="pano-app">
+    <aside class="pano-sidebar" id="pano-sidebar">
+        <a class="pano-brand" href="<?php echo esc_url(home_url('/takip/')); ?>"><span class="pano-brand-mark">P</span><span class="pano-brand-copy"><strong>PANO MEDYA</strong><small>OPERASYON MERKEZİ</small></span></a>
+        <button class="pano-sidebar-toggle" id="pano-sidebar-toggle" type="button" aria-label="Menüyü daralt"><span>⇤</span></button>
+        <nav class="pano-nav" aria-label="Ana menü">
+            <a class="is-active" href="#overview" data-page="overview" title="Genel Bakış"><span>◫</span><b>Genel Bakış</b></a>
+            <a href="#schedule" data-page="schedule" title="Haftalık Program"><span>▦</span><b>Haftalık Program</b></a>
+            <a href="#jobs" data-page="jobs" title="İş Kayıtları"><span>▤</span><b>İş Kayıtları</b></a>
+            <a href="#new-job" data-page="new-job" title="Yeni İş Ekle"><span>＋</span><b>Yeni İş Ekle</b></a>
+            <a href="#businesses" data-page="businesses" title="Salon İşletmeleri"><span>⌂</span><b>Salon İşletmeleri</b></a>
+            <a href="#crews" data-page="crews" title="Çekim Ekipleri"><span>♧</span><b>Çekim Ekipleri</b></a>
+            <a href="#accounts" data-page="accounts" title="Cari Hesaplar"><span>₺</span><b>Cari Hesaplar</b></a>
+            <a href="#reports" data-page="reports" title="Raporlar"><span>▥</span><b>Raporlar</b></a>
+            <a href="#settings" data-page="settings" title="Ayarlar"><span>⚙</span><b>Ayarlar</b></a>
+        </nav>
+        <div class="pano-sidebar-bottom"><span class="pano-user-avatar"><?php echo esc_html(mb_substr(wp_get_current_user()->display_name, 0, 1)); ?></span><span class="pano-user-copy"><strong><?php echo esc_html(wp_get_current_user()->display_name); ?></strong><small>Yetkili kullanıcı</small></span><a href="<?php echo esc_url(wp_logout_url(home_url('/takip/'))); ?>" aria-label="Çıkış yap" title="Çıkış yap">↪</a></div>
+    </aside>
+    <div class="pano-main">
+        <header class="pano-topbar"><button class="pano-mobile-menu" id="pano-mobile-menu" type="button" aria-label="Menüyü aç">☰</button><div><span class="pano-breadcrumb">PANO MEDYA</span><h1 id="pano-page-title">Genel Bakış</h1></div><div class="pano-topbar-right"><span class="pano-date" id="pano-current-date"></span><span class="pano-status-dot">Sistem aktif</span></div></header>
+        <main class="pano-content" id="pano-content"><section class="pano-loading">Uygulama hazırlanıyor…</section></main>
+        <footer class="pano-footer">PANO MEDYA İş ve Çekim Takip Sistemi <span>v<?php echo esc_html(PANO_MEDYA_VERSION); ?></span></footer>
+    </div>
+</div>
+<?php wp_footer(); ?>
+</body>
+</html><?php
+        exit;
+    }
+}
