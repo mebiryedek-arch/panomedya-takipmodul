@@ -18,6 +18,7 @@ require_once PANO_MEDYA_PATH . 'includes/class-installer.php';
 require_once PANO_MEDYA_PATH . 'includes/class-rest.php';
 require_once PANO_MEDYA_PATH . 'includes/class-admin.php';
 require_once PANO_MEDYA_PATH . 'includes/class-portal.php';
+require_once PANO_MEDYA_PATH . 'includes/class-businesses.php';
 
 register_activation_hook(__FILE__, ['PanoMedya_Installer', 'activate']);
 register_deactivation_hook(__FILE__, ['PanoMedya_Portal', 'deactivate']);
@@ -29,4 +30,5 @@ add_action('plugins_loaded', static function (): void {
     PanoMedya_REST::init();
     PanoMedya_Admin::init();
     PanoMedya_Portal::init();
+    PanoMedya_Businesses::init();
 });
