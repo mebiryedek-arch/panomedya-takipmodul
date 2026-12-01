@@ -45,3 +45,8 @@ REST uçları WordPress oturumu ve REST nonce ile çalışır; yetkiler rol baz�
 Tam görsel takvim (hafta/ay sürükle-bırak), iş düzenleme/silme ve durum akışları, ekipman envanteri/ataması, müşteri düzenleme ve kapsamlı cari ekstre dışa aktarma, finans kayıtlarında düzenleme/silme ve dosya ekleri, PDF/Excel raporları, denetim günlüğü, otomatik birim/entegrasyon testleri sonraki geliştirme adımlarıdır.
 
 **Test durumu:** Bu geliştirme oturumunda uzak GitHub dosyaları güncellendi; ancak WordPress, PHP ve MySQL çalıştırılan bir entegrasyon ortamı bulunmadığından PHP lint ve gerçek uygulama testi yapılamadı.
+
+
+## Son eklenen özellik
+
+- Aylık çekim takvimi: önceki/sonraki ay gezinme ve gün bazında planlanan işleri görüntüleme.
