@@ -1,0 +1,37 @@
+name: Build WordPress plugin ZIP
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          tools: none
+      - name: PHP syntax checks
+        run: |
+          find . -type f -name '*.php' -not -path './.git/*' -print0 | xargs -0 -n1 php -l
+      - name: JavaScript syntax check
+        run: |
+          node --check assets/portal.js
+      - name: Package plugin
+        run: |
+          mkdir -p dist/panomedya-takip
+          rsync -a --exclude='.git' --exclude='.github' --exclude='dist' --exclude='README.md' --exclude='*.zip' ./ dist/panomedya-takip/
+          cd dist
+          zip -r panomedya-takip.zip panomedya-takip
+      - name: Upload installable ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: panomedya-takip-wordpress
+          path: dist/panomedya-takip.zip
+          if-no-files-found: error
+          retention-days: 30
