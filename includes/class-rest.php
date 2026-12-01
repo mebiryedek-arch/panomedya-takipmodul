@@ -119,11 +119,11 @@ final class PanoMedya_REST {
         $wpdb->query('START TRANSACTION');
         if ($crew_ids !== null) {
             foreach ($crew_ids as $crew_id) {
-                $conflict = $wpdb->get_var($wpdb->prepare("SELECT a.job_id FROM " . self::table('assignments') . " a INNER JOIN " . self::table('jobs') . " j ON j.id=a.job_id WHERE a.crew_id=%d AND a.job_id<>%d AND j.starts_at < %s AND j.ends_at > %s LIMIT 1 FOR UPDATE", $crew_id, $job_id, $end, $start));
+                $conflict = $wpdb->get_var($wpdb->prepare("SELECT a.job_id FROM " . self::table('job_crews') . " a INNER JOIN " . self::table('jobs') . " j ON j.id=a.job_id WHERE a.crew_id=%d AND a.job_id<>%d AND j.starts_at < %s AND j.ends_at > %s LIMIT 1 FOR UPDATE", $crew_id, $job_id, $end, $start));
                 if ($conflict) { $wpdb->query('ROLLBACK'); return new WP_REST_Response(['message' => 'Ekip üyesi seçilen saatlerde başka bir çekimde görevli.', 'crew_id' => $crew_id, 'conflict_job_id' => (int) $conflict], 409); }
             }
         }
-        $updated = $wpdb->update(self::table('jobs'), ['title'=>$title,'location'=>$location,'notes'=>$notes,'starts_at'=>$start,'ends_at'=>$end,'status'=>$status], ['id'=>$job_id], ['%s','%s','%s','%s','%s','%s'], ['%d']);
+        $updated = $wpdb->update(self::table('jobs'), ['title'=>$title,'client_id'=>$client_id,'business_id'=>$business_id,'venue_id'=>$venue_id,'job_type'=>$job_type,'agreed_fee'=>$agreed_fee,'location'=>$location,'notes'=>$notes,'starts_at'=>$start,'ends_at'=>$end,'status'=>$status], ['id'=>$job_id], ['%s','%d','%d','%d','%s','%f','%s','%s','%s','%s','%s'], ['%d']);
         if ($updated === false) { $wpdb->query('ROLLBACK'); return new WP_REST_Response(['message'=>'İş güncellenemedi.'],500); }
         if ($crew_ids !== null) {
             $wpdb->delete(self::table('job_crews'), ['job_id'=>$job_id], ['%d']);
