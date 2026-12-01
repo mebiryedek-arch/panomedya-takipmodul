@@ -41,6 +41,36 @@
       }
     } catch (error) { body.innerHTML = `<tr><td colspan="5">${escapeHtml(error.message)}</td></tr>`; }
   }
+  let calendarMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+  const dateKey = (date) => [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
+  const sqlDate = (date) => dateKey(date) + ' 00:00:00';
+  async function renderCalendar() {
+    const root = $('#pano-calendar');
+    const title = $('#pano-calendar-title');
+    if (!root || !title) return;
+    title.textContent = new Intl.DateTimeFormat('tr-TR', { month: 'long', year: 'numeric' }).format(calendarMonth);
+    const first = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth(), 1);
+    const offset = (first.getDay() + 6) % 7;
+    const gridStart = new Date(first.getFullYear(), first.getMonth(), 1 - offset);
+    const gridEnd = new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + 42);
+    root.innerHTML = '<div class="pano-calendar-weekdays">' + ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'].map(day => '<div>' + day + '</div>').join('') + '</div><div class="pano-calendar-days"></div>';
+    const daysRoot = root.querySelector('.pano-calendar-days');
+    try {
+      const events = await api('calendar?from=' + encodeURIComponent(sqlDate(gridStart)) + '&to=' + encodeURIComponent(sqlDate(gridEnd)));
+      const today = dateKey(new Date());
+      for (let i = 0; i < 42; i++) {
+        const day = new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + i);
+        const key = dateKey(day);
+        const dayEvents = events.filter(event => String(event.starts_at || '').slice(0, 10) === key);
+        const cell = document.createElement('div');
+        cell.className = 'pano-calendar-day' + (day.getMonth() !== calendarMonth.getMonth() ? ' is-outside' : '') + (key === today ? ' is-today' : '');
+        cell.innerHTML = '<span class="pano-calendar-date">' + day.getDate() + '</span>' + dayEvents.slice(0, 3).map(event => '<div class="pano-calendar-event" title="' + escapeHtml(event.title) + '">' + escapeHtml(String(event.starts_at).slice(11, 16)) + ' ' + escapeHtml(event.title) + '</div>').join('') + (dayEvents.length > 3 ? '<small class="pano-calendar-more">+' + (dayEvents.length - 3) + ' iş daha</small>' : '');
+        daysRoot.appendChild(cell);
+      }
+    } catch (error) {
+      root.innerHTML = '<p class="pano-calendar-error">' + escapeHtml(error.message) + '</p>';
+    }
+  }
   function bindForm(selector, handler) {
     const form = $(selector);
     if (!form) return;
@@ -59,6 +89,8 @@
   }
   document.addEventListener('DOMContentLoaded', () => {
     $('#pano-refresh')?.addEventListener('click', refresh);
+    $('#pano-calendar-prev')?.addEventListener('click', () => { calendarMonth = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() - 1, 1); renderCalendar(); });
+    $('#pano-calendar-next')?.addEventListener('click', () => { calendarMonth = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + 1, 1); renderCalendar(); });
     bindForm('#pano-client-form', (fd) => post('clients', Object.fromEntries(fd.entries())));
     bindForm('#pano-crew-form', (fd) => post('crew', Object.fromEntries(fd.entries())));
     bindForm('#pano-transaction-form', (fd) => post('transactions', Object.fromEntries(fd.entries())));
@@ -74,5 +106,6 @@
     });
     loadLists().catch(error => message(error.message, true));
     refresh();
+    renderCalendar();
   });
 })();
