@@ -168,7 +168,6 @@ final class PanoMedya_Portal {
         <button class="pano-sidebar-toggle" id="pano-sidebar-toggle" type="button" aria-label="Menüyü daralt"><span>⇤</span></button>
         <nav class="pano-nav" aria-label="Ana menü">
             <a class="is-active" href="#overview" data-page="overview" title="Genel Bakış"><span>◫</span><b>Genel Bakış</b></a>
-            <a href="#schedule" data-page="schedule" title="Aylık Takvim"><span>▦</span><b>Aylık Takvim</b></a>
             <a href="#jobs" data-page="jobs" title="İş Kayıtları"><span>▤</span><b>İş Kayıtları</b></a>
             <a href="#clients" data-page="clients" title="Müşteriler"><span>♙</span><b>Müşteriler</b></a>
             <a href="#new-job" data-page="new-job" title="Yeni İş Ekle"><span>＋</span><b>Yeni İş Ekle</b></a>
