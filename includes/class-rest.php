@@ -12,7 +12,7 @@ final class PanoMedya_REST {
                     'title' => ['required' => true, 'type' => 'string', 'sanitize_callback' => 'sanitize_text_field'],
                     'starts_at' => ['required' => true, 'type' => 'string'], 'ends_at' => ['required' => true, 'type' => 'string'],
                     'client_id' => ['type' => 'integer', 'default' => 0], 'business_id' => ['type' => 'integer', 'default' => 0], 'venue_id' => ['type' => 'integer', 'default' => 0],
-                    'job_type' => ['type' => 'string', 'default' => 'other', 'sanitize_callback' => 'sanitize_key'], 'location' => ['type' => 'string', 'sanitize_callback' => 'sanitize_text_field'],
+                    'job_type' => ['type' => 'string', 'default' => 'other', 'sanitize_callback' => 'sanitize_key'], 'crew_preference' => ['type' => 'string', 'default' => 'any', 'enum' => ['any','female_only','male_only']], 'location' => ['type' => 'string', 'sanitize_callback' => 'sanitize_text_field'],
                     'agreed_fee' => ['type' => 'number', 'default' => 0], 'budget' => ['type' => 'number', 'default' => 0], 'notes' => ['type' => 'string', 'sanitize_callback' => 'sanitize_textarea_field'],
                     'crew_ids' => ['type' => 'array', 'items' => ['type' => 'integer'], 'default' => []],
                 ],
@@ -70,11 +70,19 @@ final class PanoMedya_REST {
         $start = sanitize_text_field($request['starts_at']); $end = sanitize_text_field($request['ends_at']);
         if (!self::valid_datetime($start) || !self::valid_datetime($end) || strtotime($start) >= strtotime($end)) return new WP_REST_Response(['message' => 'Başlangıç ve bitiş tarihleri geçerli olmalı.'], 400);
         $crew_ids = array_values(array_unique(array_filter(array_map('absint', (array) $request['crew_ids']))));
+        $crew_preference = sanitize_key($request->get_param('crew_preference') ?: 'any');
+        if (!in_array($crew_preference, ['any','female_only','male_only'], true)) return new WP_REST_Response(['message'=>'Geçersiz ekip tercihi.'],400);
         $business_id = absint($request['business_id']); $venue_id = absint($request['venue_id']);
         if ($business_id && !$wpdb->get_var($wpdb->prepare("SELECT id FROM " . self::table('businesses') . " WHERE id=%d AND is_active=1", $business_id))) return new WP_REST_Response(['message'=>'Seçilen işletme bulunamadı veya pasif.'],400);
         if ($venue_id && !$wpdb->get_var($wpdb->prepare("SELECT id FROM " . self::table('venues') . " WHERE id=%d AND business_id=%d AND is_active=1", $venue_id, $business_id))) return new WP_REST_Response(['message'=>'Seçilen organizasyon alanı bu işletmeye ait değil.'],400);
         $wpdb->query('START TRANSACTION');
         foreach ($crew_ids as $crew_id) {
+            if ($crew_preference !== 'any') {
+                $required_gender = $crew_preference === 'female_only' ? 'female' : 'male';
+                $member_total = (int) $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM ".self::table('crew_members')." WHERE crew_id=%d AND is_active=1", $crew_id));
+                $matching_total = (int) $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM ".self::table('crew_members')." WHERE crew_id=%d AND is_active=1 AND gender=%s", $crew_id, $required_gender));
+                if (!$member_total || $member_total !== $matching_total) { $wpdb->query('ROLLBACK'); return new WP_REST_Response(['message' => $required_gender === 'female' ? 'Yalnızca kadın ekip tercihi için seçilen ekibin tüm aktif üyeleri kadın olarak tanımlanmalı.' : 'Yalnızca erkek ekip tercihi için seçilen ekibin tüm aktif üyeleri erkek olarak tanımlanmalı.','crew_id'=>$crew_id],400); }
+            }
             if (!$wpdb->get_var($wpdb->prepare("SELECT id FROM " . self::table('crews') . " WHERE id=%d AND is_active=1", $crew_id))) { $wpdb->query('ROLLBACK'); return new WP_REST_Response(['message'=>'Seçilen ekiplerden biri bulunamadı veya pasif.'],400); }
             $conflict = $wpdb->get_var($wpdb->prepare(
                 "SELECT a.job_id FROM " . self::table('job_crews') . " a INNER JOIN " . self::table('crews') . " c ON c.id=a.crew_id INNER JOIN " . self::table('jobs') . " j ON j.id=a.job_id WHERE a.crew_id=%d AND c.is_active=1 AND j.is_archived=0 AND j.status<>'cancelled' AND j.starts_at < %s AND j.ends_at > %s LIMIT 1 FOR UPDATE",
@@ -88,11 +96,11 @@ final class PanoMedya_REST {
         $ok = $wpdb->insert(self::table('jobs'), [
             'title' => sanitize_text_field($request['title']), 'client_id' => absint($request['client_id']),
             'business_id' => absint($request['business_id']), 'venue_id' => absint($request['venue_id']),
-            'job_type' => sanitize_key($request['job_type'] ?: 'other'), 'location' => sanitize_text_field($request['location']),
+            'job_type' => sanitize_key($request['job_type'] ?: 'other'), 'crew_preference' => $crew_preference, 'location' => sanitize_text_field($request['location']),
             'starts_at' => $start, 'ends_at' => $end, 'agreed_fee' => max(0, (float) $request['agreed_fee']),
             'budget' => max(0, (float) $request['budget']), 'notes' => sanitize_textarea_field($request['notes']),
             'created_by' => get_current_user_id(),
-        ], ['%s','%d','%d','%d','%s','%s','%s','%f','%f','%s','%d']);
+        ], ['%s','%d','%d','%d','%s','%s','%s','%s','%f','%f','%s','%d']);
         if (!$ok) { $wpdb->query('ROLLBACK'); return new WP_REST_Response(['message' => 'İş kaydedilemedi.'], 500); }
         $job_id = (int) $wpdb->insert_id;
         foreach ($crew_ids as $crew_id) {
