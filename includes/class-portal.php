@@ -102,6 +102,7 @@ final class PanoMedya_Portal {
             <a class="is-active" href="#overview" data-page="overview" title="Genel Bakış"><span>◫</span><b>Genel Bakış</b></a>
             <a href="#schedule" data-page="schedule" title="Aylık Takvim"><span>▦</span><b>Aylık Takvim</b></a>
             <a href="#jobs" data-page="jobs" title="İş Kayıtları"><span>▤</span><b>İş Kayıtları</b></a>
+            <a href="#clients" data-page="clients" title="Müşteriler"><span>♙</span><b>Müşteriler</b></a>
             <a href="#new-job" data-page="new-job" title="Yeni İş Ekle"><span>＋</span><b>Yeni İş Ekle</b></a>
             <a href="#businesses" data-page="businesses" title="Salon İşletmeleri"><span>⌂</span><b>Salon İşletmeleri</b></a>
             <a href="#crews" data-page="crews" title="Çekim Ekipleri"><span>♧</span><b>Çekim Ekipleri</b></a>
