@@ -23,6 +23,10 @@ final class PanoMedya_REST {
             ['methods' => WP_REST_Server::DELETABLE, 'callback' => [self::class, 'delete_job'], 'permission_callback' => [self::class, 'can_manage_jobs']],
         ]);
         register_rest_route('panomedya/v1', '/calendar', ['methods' => WP_REST_Server::READABLE, 'callback' => [self::class, 'calendar'], 'permission_callback' => [self::class, 'can_manage_jobs'], 'args' => ['from' => ['required' => true, 'type' => 'string'], 'to' => ['required' => true, 'type' => 'string']]]);
+        register_rest_route('panomedya/v1', '/job-payments', [
+            ['methods' => WP_REST_Server::READABLE, 'callback' => [self::class, 'list_job_payments'], 'permission_callback' => [self::class, 'can_manage_finance']],
+            ['methods' => WP_REST_Server::CREATABLE, 'callback' => [self::class, 'create_job_payment'], 'permission_callback' => [self::class, 'can_manage_finance']],
+        ]);
         register_rest_route('panomedya/v1', '/clients', [
             ['methods' => WP_REST_Server::READABLE, 'callback' => [self::class, 'list_clients'], 'permission_callback' => [self::class, 'can_manage_jobs']],
             ['methods' => WP_REST_Server::CREATABLE, 'callback' => [self::class, 'create_client'], 'permission_callback' => [self::class, 'can_manage_jobs']],
@@ -150,6 +154,29 @@ final class PanoMedya_REST {
         if (!$deleted) { $wpdb->query('ROLLBACK'); return new WP_REST_Response(['message'=>'İş silinemedi.'],500); }
         $wpdb->query('COMMIT');
         return rest_ensure_response(['id'=>$job_id,'message'=>'İş kaydı silindi.']);
+    }
+
+    public static function list_job_payments(WP_REST_Request $request): WP_REST_Response {
+        global $wpdb;
+        $rows = $wpdb->get_results("SELECT p.*, j.title AS job_title, j.job_number FROM " . self::table('job_payments') . " p INNER JOIN " . self::table('jobs') . " j ON j.id=p.job_id ORDER BY p.payment_date DESC,p.id DESC LIMIT 500", ARRAY_A);
+        return rest_ensure_response($rows ?: []);
+    }
+
+    public static function create_job_payment(WP_REST_Request $request): WP_REST_Response {
+        global $wpdb;
+        $job_id = absint($request->get_param('job_id'));
+        $amount = (float) $request->get_param('amount');
+        $date = sanitize_text_field($request->get_param('payment_date'));
+        $type = sanitize_key($request->get_param('payment_type') ?: 'payment');
+        if (!$job_id || !$wpdb->get_var($wpdb->prepare("SELECT id FROM " . self::table('jobs') . " WHERE id=%d AND is_archived=0", $job_id))) return new WP_REST_Response(['message'=>'İş kaydı bulunamadı.'],404);
+        if (!in_array($type, ['payment','refund'], true) || $amount <= 0 || !preg_match('/^\\d{4}-\\d{2}-\\d{2}$/', $date)) return new WP_REST_Response(['message'=>'Tahsilat türü, pozitif tutar ve geçerli tarih girilmelidir.'],400);
+        $ok = $wpdb->insert(self::table('job_payments'), [
+            'job_id'=>$job_id, 'payment_type'=>$type, 'amount'=>$amount, 'payment_date'=>$date,
+            'method'=>sanitize_text_field($request->get_param('method')),
+            'description'=>sanitize_textarea_field($request->get_param('description')),
+            'created_by'=>get_current_user_id(),
+        ], ['%d','%s','%f','%s','%s','%s','%d']);
+        return $ok ? new WP_REST_Response(['id'=>(int)$wpdb->insert_id,'message'=>'Tahsilat hareketi kaydedildi.'],201) : new WP_REST_Response(['message'=>'Tahsilat kaydedilemedi.'],500);
     }
 
     public static function list_clients(WP_REST_Request $request): WP_REST_Response {
