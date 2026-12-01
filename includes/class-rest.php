@@ -156,7 +156,7 @@ final class PanoMedya_REST {
                 if ($conflict) { $wpdb->query('ROLLBACK'); return new WP_REST_Response(['message' => 'Ekip üyesi seçilen saatlerde başka bir çekimde görevli.', 'crew_id' => $crew_id, 'conflict_job_id' => (int) $conflict], 409); }
             }
         }
-        $updated = $wpdb->update(self::table('jobs'), ['title'=>$title,'client_id'=>$client_id,'business_id'=>$business_id,'venue_id'=>$venue_id,'job_type'=>$job_type,'crew_preference'=>$crew_preference,'agreed_fee'=>$agreed_fee,'budget'=>$budget,'location'=>$location,'notes'=>$notes,'starts_at'=>$start,'ends_at'=>$end,'status'=>$status], ['id'=>$job_id], ['%s','%d','%d','%d','%s','%s','%f','%f','%s','%s','%s','%s'], ['%d']);
+        $updated = $wpdb->update(self::table('jobs'), ['title'=>$title,'client_id'=>$client_id,'business_id'=>$business_id,'venue_id'=>$venue_id,'job_type'=>$job_type,'crew_preference'=>$crew_preference,'agreed_fee'=>$agreed_fee,'budget'=>$budget,'location'=>$location,'notes'=>$notes,'starts_at'=>$start,'ends_at'=>$end,'status'=>$status], ['id'=>$job_id], ['%s','%d','%d','%d','%s','%s','%f','%f','%s','%s','%s','%s','%s'], ['%d']);
         if ($updated === false) { $wpdb->query('ROLLBACK'); return new WP_REST_Response(['message'=>'İş güncellenemedi.'],500); }
         if ($crew_ids !== null) {
             $wpdb->delete(self::table('job_crews'), ['job_id'=>$job_id], ['%d']);
