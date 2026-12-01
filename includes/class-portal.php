@@ -55,6 +55,11 @@ final class PanoMedya_Portal {
     }
 
     public static function hide_admin_bar(bool $show): bool {
+        // The portal is a standalone app: never display the WordPress toolbar here,
+        // including for administrators. Keep the normal toolbar elsewhere in WP.
+        if (get_query_var('pano_portal')) {
+            return false;
+        }
         return current_user_can('manage_options') ? $show : false;
     }
 
