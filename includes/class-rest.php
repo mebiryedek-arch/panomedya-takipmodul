@@ -102,8 +102,8 @@ final class PanoMedya_REST {
             'job_type' => sanitize_key($request['job_type'] ?: 'other'), 'crew_preference' => $crew_preference, 'location' => sanitize_text_field($request['location']),
             'starts_at' => $start, 'ends_at' => $end, 'agreed_fee' => max(0, (float) $request['agreed_fee']),
             'budget' => max(0, (float) $request['budget']), 'notes' => sanitize_textarea_field($request['notes']),
-            'created_by' => get_current_user_id(),
-        ], ['%s','%d','%d','%d','%s','%s','%s','%s','%f','%f','%s','%d']);
+            'status' => 'planned', 'created_by' => get_current_user_id(),
+        ], ['%s','%d','%d','%d','%s','%s','%s','%s','%f','%f','%s','%s','%d']);
         if (!$ok) { $wpdb->query('ROLLBACK'); return new WP_REST_Response(['message' => 'İş kaydedilemedi.'], 500); }
         $job_id = (int) $wpdb->insert_id;
         foreach ($crew_ids as $crew_id) {
