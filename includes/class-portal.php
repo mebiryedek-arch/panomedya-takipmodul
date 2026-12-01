@@ -103,7 +103,13 @@ final class PanoMedya_Portal {
 <html <?php language_attributes(); ?>>
 <head>
 <meta charset="<?php bloginfo('charset'); ?>">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14243d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="<?php echo esc_url(PANO_MEDYA_URL . 'assets/manifest.webmanifest'); ?>">
+<link rel="icon" type="image/svg+xml" href="<?php echo esc_url(PANO_MEDYA_URL . 'assets/pano-icon.svg'); ?>">
+<link rel="apple-touch-icon" href="<?php echo esc_url(PANO_MEDYA_URL . 'assets/pano-icon.svg'); ?>">
 <title><?php echo esc_html__('PANO MEDYA Takip', 'panomedya'); ?></title>
 <?php wp_head(); ?>
 </head>
@@ -126,6 +132,7 @@ final class PanoMedya_Portal {
         </nav>
         <div class="pano-sidebar-bottom"><span class="pano-user-avatar"><?php echo esc_html(substr(wp_get_current_user()->display_name, 0, 1)); ?></span><span class="pano-user-copy"><strong><?php echo esc_html(wp_get_current_user()->display_name); ?></strong><small>Yetkili kullanıcı</small></span><a href="<?php echo esc_url(wp_logout_url(home_url('/takip/'))); ?>" aria-label="Çıkış yap" title="Çıkış yap">↪</a></div>
     </aside>
+    <div class="pano-mobile-backdrop" id="pano-mobile-backdrop" aria-hidden="true"></div>
     <div class="pano-main">
         <header class="pano-topbar"><button class="pano-mobile-menu" id="pano-mobile-menu" type="button" aria-label="Menüyü aç" aria-controls="pano-sidebar" aria-expanded="false">☰</button><div><span class="pano-breadcrumb">PANO MEDYA</span><h1 id="pano-page-title">Genel Bakış</h1></div><div class="pano-topbar-right"><span class="pano-date" id="pano-current-date"></span><span class="pano-status-dot">Sistem aktif</span></div></header>
         <main class="pano-content" id="pano-content"><section class="pano-loading">Uygulama hazırlanıyor…</section></main>
