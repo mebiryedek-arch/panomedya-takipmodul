@@ -10,7 +10,7 @@ final class PanoMedya_REST {
             ['methods' => WP_REST_Server::CREATABLE, 'callback' => [self::class, 'create_job'], 'permission_callback' => [self::class, 'can_manage_jobs'],
                 'args' => [
                     'title' => ['required' => true, 'type' => 'string', 'sanitize_callback' => 'sanitize_text_field'],
-                    'starts_at' => ['required' => true, 'type' => 'string'], 'ends_at' => ['required' => true, 'type' => 'string'],
+                    'starts_at' => ['required' => true, 'type' => 'string'], 'ends_at' => ['required' => false, 'type' => 'string'],
                     'client_id' => ['type' => 'integer', 'default' => 0], 'business_id' => ['type' => 'integer', 'default' => 0], 'venue_id' => ['type' => 'integer', 'default' => 0],
                     'job_type' => ['type' => 'string', 'default' => 'other', 'sanitize_callback' => 'sanitize_key'], 'crew_preference' => ['type' => 'string', 'default' => 'any', 'enum' => ['any','female_only','male_only']], 'location' => ['type' => 'string', 'sanitize_callback' => 'sanitize_text_field'],
                     'agreed_fee' => ['type' => 'number', 'default' => 0], 'budget' => ['type' => 'number', 'default' => 0], 'notes' => ['type' => 'string', 'sanitize_callback' => 'sanitize_textarea_field'],
@@ -67,8 +67,11 @@ final class PanoMedya_REST {
 
     public static function create_job(WP_REST_Request $request): WP_REST_Response {
         global $wpdb;
-        $start = sanitize_text_field($request['starts_at']); $end = sanitize_text_field($request['ends_at']);
-        if (!self::valid_datetime($start) || !self::valid_datetime($end) || strtotime($start) >= strtotime($end)) return new WP_REST_Response(['message' => 'Başlangıç ve bitiş tarihleri geçerli olmalı.'], 400);
+        $start = sanitize_text_field($request['starts_at']);
+        $end_input = sanitize_text_field($request->get_param('ends_at') ?: '');
+        $duration_hours = max(1, min(24, (int) ($request->get_param('duration_hours') ?: 4)));
+        $end = $end_input !== '' ? $end_input : (self::valid_datetime($start) ? date('Y-m-d H:i:s', strtotime($start . ' +' . $duration_hours . ' hours')) : '');
+        if (!self::valid_datetime($start) || !self::valid_datetime($end) || strtotime($start) >= strtotime($end)) return new WP_REST_Response(['message' => 'İş adı ve geçerli başlangıç tarihi/saatini girin.'], 400);
         $crew_ids = array_values(array_unique(array_filter(array_map('absint', (array) $request['crew_ids']))));
         $crew_preference = sanitize_key($request->get_param('crew_preference') ?: 'any');
         if (!in_array($crew_preference, ['any','female_only','male_only'], true)) return new WP_REST_Response(['message'=>'Geçersiz ekip tercihi.'],400);
@@ -128,9 +131,13 @@ final class PanoMedya_REST {
         $venue_id = absint($request->get_param('venue_id') ?? $existing['venue_id']);
         $job_type = sanitize_key($request->get_param('job_type') ?? $existing['job_type']);
         $agreed_fee = max(0, (float) ($request->get_param('agreed_fee') ?? $existing['agreed_fee']));
+        $crew_preference = sanitize_key($request->get_param('crew_preference') ?? ($existing['crew_preference'] ?? 'any'));
+        if (!in_array($crew_preference, ['any','female_only','male_only'], true)) return new WP_REST_Response(['message'=>'Geçersiz ekip tercihi.'],400);
         $start = sanitize_text_field($request->get_param('starts_at') ?? $existing['starts_at']);
-        $end = sanitize_text_field($request->get_param('ends_at') ?? $existing['ends_at']);
-        if ($title === '' || !self::valid_datetime($start) || !self::valid_datetime($end) || strtotime($start) >= strtotime($end)) return new WP_REST_Response(['message' => 'İş adı ve geçerli başlangıç/bitiş tarihleri zorunludur.'], 400);
+        $end_input = sanitize_text_field($request->get_param('ends_at') ?? '');
+        $duration_hours = max(1, min(24, (int) ($request->get_param('duration_hours') ?: 4)));
+        $end = $end_input !== '' ? $end_input : ($request->has_param('starts_at') ? (self::valid_datetime($start) ? date('Y-m-d H:i:s', strtotime($start . ' +' . $duration_hours . ' hours')) : '') : $existing['ends_at']);
+        if ($title === '' || !self::valid_datetime($start) || !self::valid_datetime($end) || strtotime($start) >= strtotime($end)) return new WP_REST_Response(['message' => 'İş adı ve geçerli başlangıç tarihi/saatini girin.'], 400);
         $crew_ids = $request->has_param('crew_ids') ? array_values(array_unique(array_filter(array_map('absint', (array) $request->get_param('crew_ids'))))) : null;
         $wpdb->query('START TRANSACTION');
         if ($crew_ids !== null) {
@@ -140,7 +147,7 @@ final class PanoMedya_REST {
                 if ($conflict) { $wpdb->query('ROLLBACK'); return new WP_REST_Response(['message' => 'Ekip üyesi seçilen saatlerde başka bir çekimde görevli.', 'crew_id' => $crew_id, 'conflict_job_id' => (int) $conflict], 409); }
             }
         }
-        $updated = $wpdb->update(self::table('jobs'), ['title'=>$title,'client_id'=>$client_id,'business_id'=>$business_id,'venue_id'=>$venue_id,'job_type'=>$job_type,'agreed_fee'=>$agreed_fee,'location'=>$location,'notes'=>$notes,'starts_at'=>$start,'ends_at'=>$end,'status'=>$status], ['id'=>$job_id], ['%s','%d','%d','%d','%s','%f','%s','%s','%s','%s','%s'], ['%d']);
+        $updated = $wpdb->update(self::table('jobs'), ['title'=>$title,'client_id'=>$client_id,'business_id'=>$business_id,'venue_id'=>$venue_id,'job_type'=>$job_type,'crew_preference'=>$crew_preference,'agreed_fee'=>$agreed_fee,'location'=>$location,'notes'=>$notes,'starts_at'=>$start,'ends_at'=>$end,'status'=>$status], ['id'=>$job_id], ['%s','%d','%d','%d','%s','%s','%f','%s','%s','%s','%s','%s'], ['%d']);
         if ($updated === false) { $wpdb->query('ROLLBACK'); return new WP_REST_Response(['message'=>'İş güncellenemedi.'],500); }
         if ($crew_ids !== null) {
             $wpdb->delete(self::table('job_crews'), ['job_id'=>$job_id], ['%d']);
