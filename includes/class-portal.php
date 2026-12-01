@@ -71,7 +71,7 @@ final class PanoMedya_Portal {
             <a href="#reports" data-page="reports" title="Raporlar"><span>▥</span><b>Raporlar</b></a>
             <a href="#settings" data-page="settings" title="Ayarlar"><span>⚙</span><b>Ayarlar</b></a>
         </nav>
-        <div class="pano-sidebar-bottom"><span class="pano-user-avatar"><?php echo esc_html(mb_substr(wp_get_current_user()->display_name, 0, 1)); ?></span><span class="pano-user-copy"><strong><?php echo esc_html(wp_get_current_user()->display_name); ?></strong><small>Yetkili kullanıcı</small></span><a href="<?php echo esc_url(wp_logout_url(home_url('/takip/'))); ?>" aria-label="Çıkış yap" title="Çıkış yap">↪</a></div>
+        <div class="pano-sidebar-bottom"><span class="pano-user-avatar"><?php echo esc_html(substr(wp_get_current_user()->display_name, 0, 1)); ?></span><span class="pano-user-copy"><strong><?php echo esc_html(wp_get_current_user()->display_name); ?></strong><small>Yetkili kullanıcı</small></span><a href="<?php echo esc_url(wp_logout_url(home_url('/takip/'))); ?>" aria-label="Çıkış yap" title="Çıkış yap">↪</a></div>
     </aside>
     <div class="pano-main">
         <header class="pano-topbar"><button class="pano-mobile-menu" id="pano-mobile-menu" type="button" aria-label="Menüyü aç">☰</button><div><span class="pano-breadcrumb">PANO MEDYA</span><h1 id="pano-page-title">Genel Bakış</h1></div><div class="pano-topbar-right"><span class="pano-date" id="pano-current-date"></span><span class="pano-status-dot">Sistem aktif</span></div></header>
