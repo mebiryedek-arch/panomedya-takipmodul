@@ -1,52 +1,50 @@
-# PANO MEDYA İş Takip
+# PANO MEDYA İş ve Çekim Takip Sistemi
 
-PANO MEDYA için WordPress tabanlı iş/çekim, müşteri, ekip ve temel finans takip eklentisi.
+PANO MEDYA için WordPress kullanıcı altyapısını kullanan, ön yüzde `/takip/` adresinden açılan özel operasyon portalı.
 
 ## Gereksinimler
 - WordPress 6.2+
 - PHP 8.0+
 - MySQL 5.7+ veya MariaDB 10.4+
+- WordPress kalıcı bağlantıları açık olmalı
 
 ## Kurulum
 1. Depoyu ZIP olarak indirin.
 2. WordPress yönetim panelinde **Eklentiler → Yeni Ekle → Eklenti Yükle** adımından ZIP'i yükleyin.
-3. Eklentiyi etkinleştirin.
-4. Yönetim panelindeki **PANO MEDYA** menüsünü açın.
+3. Eklentiyi etkinleştirin. Etkinleştirme veritabanı tablolarını oluşturur ve `/takip/` adresini tanımlar.
+4. Yönetici kullanıcısıyla `https://alanadiniz.com/takip/` adresini açın.
+5. Operatör erişimi verilecek kullanıcıya WordPress'te **PANO MEDYA Operatörü** rolünü atayın.
 
-Etkinleştirme sırasında müşteri, iş, ekip, ekip ataması ve finans hareketi tabloları oluşturulur.
+Portal kendi özel arayüzünü kullanır; günlük operasyon için WordPress yönetim menüsü kullanılmaz. Giriş WordPress'in güvenli oturum ve parola altyapısıyla yapılır. Portal erişimi için `pano_access` yetkisi aranır.
 
-## Mevcut özellikler
-- PANO MEDYA yönetim paneli ve mobil uyumlu hızlı kayıt formları.
-- İş/çekim oluşturma ve listeleme.
-- Takvim tarih aralığı sorgusu.
-- İşe ekip üyesi atama; atanan ekip üyesinin aynı zaman aralığında başka işte olup olmadığını kontrol etme.
-- Müşteri kaydı ve listeleme.
-- Ekip üyesi kaydı ve listeleme.
-- Tahsilat/gelir ve gider hareketi ekleme/listeleme.
-- Finans toplamları ve müşteri bazlı cari hareket özeti.
-- REST API uçlarında WordPress capability kontrolleri, nonce doğrulaması, girdi temizleme ve hazırlanmış SQL sorguları.
+## Şu ana kadar eklenenler
+- Ön yüzde `/takip/` portal yönlendirmesi ve oturum/yetki kontrolü.
+- Responsive sol menü, daraltılabilir masaüstü menüsü ve mobil menü.
+- Gerçek iş kayıtlarından genel bakış özeti.
+- Salon işletmesi oluşturma/listeleme.
+- İşletmeye bağlı sınırsız organizasyon alanı oluşturma/listeleme.
+- İşletme ve alan kayıtlarında kullanım varsa fiziksel silme yerine arşivleme yaklaşımı.
+- WordPress tablo önekiyle yeni ilişkisel tablolar: işletmeler, alanlar, ekipler, ekip üyeleri, iş-ekip bağlantıları, iş tahsilatları, işletme cari hareketleri ve denetim günlüğü.
+- Mevcut eski iş/müşteri/ekip/finans tabloları geçiş sırasında veri kaybını önlemek için korunmuştur.
 
-## REST uçları
-- `GET/POST /wp-json/panomedya/v1/jobs`
-- `GET /wp-json/panomedya/v1/calendar?from=YYYY-MM-DD%20HH:MM:SS&to=YYYY-MM-DD%20HH:MM:SS`
-- `GET/POST /wp-json/panomedya/v1/clients`
-- `GET /wp-json/panomedya/v1/clients/{id}/statement` (finans yetkisi)
-- `GET/POST /wp-json/panomedya/v1/crew`
-- `GET/POST /wp-json/panomedya/v1/transactions` (finans yetkisi)
-- `GET /wp-json/panomedya/v1/finance/summary` (finans yetkisi)
+## Geliştirme aşamaları
+1. Portal iskeleti ve veri modeli — **kodlandı, gerçek WordPress kurulum testi bekliyor**.
+2. Salon işletmeleri ve organizasyon alanları — **CRUD temel işlemleri kodlandı, gerçek WordPress/MySQL testi bekliyor**.
+3. Ekip yönetimi ve çakışma kontrolü — sıradaki aşama.
+4. İş kayıtları ve iş tahsilatları — sıradaki aşama.
+5. Haftalık takvim — sıradaki aşama.
+6. Genel bakış ve raporlar — sıradaki aşama.
+7. Güvenlik, mobil testler ve tek ZIP teslimi — son aşama.
 
-## Veri tabloları
-`wp_pano_clients`, `wp_pano_jobs`, `wp_pano_crew`, `wp_pano_assignments`, `wp_pano_transactions` (kurulumdaki WordPress tablo ön eki değişebilir).
+## Güvenlik notları
+- Portal yalnızca oturum açmış ve PANO yetkisi bulunan kullanıcılara açılır.
+- REST istekleri WordPress REST nonce ve capability kontrolleriyle korunur.
+- Veri sorguları hazırlanmış sorgular veya `$wpdb` yazma metotlarıyla çalıştırılır.
+- İşletme/alan kayıtları ilişkili iş varken arşivlenemez.
+- Eklentiyi kaldırmak operasyon verilerini otomatik silmez.
 
-## Güvenlik ve canlıya alma notları
-REST uçları WordPress oturumu ve REST nonce ile çalışır; yetkiler rol bazında kontrol edilir. SQL değerleri prepare/insert kullanılarak işlenir, panel çıktıları HTML escape edilir. Canlıya almadan önce staging ortamında yedek alarak kurulum, yetki, form doğrulama, zaman çakışması, e-posta/telefon verileri ve mobil görünüm test edilmelidir.
+## Test durumu ve sınırlamalar
+Bu geliştirme aşamasında kod GitHub `main` dalına kaydedildi. Bağlı bir WordPress/cPanel veritabanına erişim olmadığı için eklenti etkinleştirme, gerçek CRUD, yetki senaryoları ve tarayıcı testleri henüz çalıştırılmadı. Bu nedenle sistem canlıya kurulmuş veya tamamlanmış olarak değerlendirilmemelidir. Eksik modüller menüde görünür ancak hazır olmadıkları açıkça belirtilir.
 
-## Henüz tamamlanmayanlar
-Tam görsel takvim (hafta/ay sürükle-bırak), iş düzenleme/silme ve durum akışları, ekipman envanteri/ataması, müşteri düzenleme ve kapsamlı cari ekstre dışa aktarma, finans kayıtlarında düzenleme/silme ve dosya ekleri, PDF/Excel raporları, denetim günlüğü, otomatik birim/entegrasyon testleri sonraki geliştirme adımlarıdır.
-
-**Test durumu:** Bu geliştirme oturumunda uzak GitHub dosyaları güncellendi; ancak WordPress, PHP ve MySQL çalıştırılan bir entegrasyon ortamı bulunmadığından PHP lint ve gerçek uygulama testi yapılamadı.
-
-
-## Son eklenen özellik
-
-- Aylık çekim takvimi: önceki/sonraki ay gezinme ve gün bazında planlanan işleri görüntüleme.
+## Veri modeli belgesi
+Ayrıntılı mimari ve ilişki tasarımı: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
