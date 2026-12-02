@@ -165,7 +165,7 @@ final class PanoMedya_REST {
             'job_type' => sanitize_key($request['job_type'] ?: 'other'), 'crew_preference' => $crew_preference, 'location' => sanitize_text_field($request['location']),
             'starts_at' => $start, 'ends_at' => $end, 'agreed_fee' => $total,
             'budget' => max(0, (float) $request['budget']), 'notes' => sanitize_textarea_field($request['notes']),
-            'status' => 'planned', 'created_by' => get_current_user_id(),
+            'status' => 'pending', 'created_by' => get_current_user_id(),
         ]);
         if (!$ok) { $wpdb->query('ROLLBACK'); return new WP_REST_Response(['message' => 'İş kaydedilemedi.'], 500); }
         $job_id = (int) $wpdb->insert_id;
@@ -190,7 +190,7 @@ final class PanoMedya_REST {
         $job_id = absint($request['id']);
         $existing = $wpdb->get_row($wpdb->prepare("SELECT * FROM " . self::table('jobs') . " WHERE id=%d", $job_id), ARRAY_A);
         if (!$existing) return new WP_REST_Response(['message' => 'İş kaydı bulunamadı.'], 404);
-        $allowed = ['new', 'planned', 'crew_assigned', 'shot', 'completed', 'cancelled', 'in_progress'];
+        $allowed = ['new', 'planned', 'crew_assigned', 'shot', 'completed', 'cancelled', 'in_progress', 'pending', 'approved', 'delivered'];
         $status = sanitize_key($request->get_param('status') ?? $existing['status']);
         if (!in_array($status, $allowed, true)) return new WP_REST_Response(['message' => 'Geçersiz iş durumu.'], 400);
         $title = sanitize_text_field($request->get_param('title') ?? $existing['title']);
@@ -226,7 +226,11 @@ final class PanoMedya_REST {
                 if ($conflict) { $wpdb->query('ROLLBACK'); return new WP_REST_Response(['message' => 'Ekip üyesi seçilen saatlerde başka bir çekimde görevli.', 'crew_id' => $crew_id, 'conflict_job_id' => (int) $conflict], 409); }
             }
         }
-        $updated = $wpdb->update(self::table('jobs'), ['title'=>$title,'client_id'=>$client_id,'business_id'=>$business_id,'venue_id'=>$venue_id,'job_type'=>$job_type,'crew_preference'=>$crew_preference,'agreed_fee'=>$agreed_fee,'budget'=>$budget,'location'=>$location,'notes'=>$notes,'starts_at'=>$start,'ends_at'=>$end,'status'=>$status], ['id'=>$job_id], ['%s','%d','%d','%d','%s','%s','%f','%f','%s','%s','%s','%s','%s'], ['%d']);
+        $job_data = ['title'=>$title,'client_id'=>$client_id,'business_id'=>$business_id,'venue_id'=>$venue_id,'job_type'=>$job_type,'crew_preference'=>$crew_preference,'agreed_fee'=>$agreed_fee,'budget'=>$budget,'location'=>$location,'notes'=>$notes,'starts_at'=>$start,'ends_at'=>$end,'status'=>$status];
+        foreach (['category','couple_name','tel1','tel2','company_name','contact_person','event_name','event_date','linked_job_id','discount_amount'] as $field) { if ($request->has_param($field)) { $value=$request->get_param($field); $job_data[$field]=in_array($field,['linked_job_id'],true)?absint($value):(in_array($field,['discount_amount'],true)?max(0,(float)$value):sanitize_text_field($value)); } }
+        if ($request->has_param('agreed_fee')) $job_data['job_total']=$agreed_fee;
+        if ($request->has_param('shoot_type_ids')) { $snap=[]; foreach ((array)$request->get_param('shoot_type_ids') as $type_id) { $t=$wpdb->get_row($wpdb->prepare("SELECT id,name,price FROM ".self::table('shoot_types')." WHERE id=%d AND is_active=1",absint($type_id)),ARRAY_A); if($t)$snap[]=['id'=>(int)$t['id'],'name'=>$t['name'],'price'=>(float)$t['price']]; } $job_data['selected_types']=wp_json_encode($snap,JSON_UNESCAPED_UNICODE); }
+        $updated = $wpdb->update(self::table('jobs'), $job_data, ['id'=>$job_id]);
         if ($updated === false) { $wpdb->query('ROLLBACK'); return new WP_REST_Response(['message'=>'İş güncellenemedi.'],500); }
         if ($crew_ids !== null) {
             $wpdb->delete(self::table('job_crews'), ['job_id'=>$job_id], ['%d']);
