@@ -223,13 +223,13 @@ final class PanoMedya_Installer {
         ]);
         $operator = get_role('pano_operator');
         if ($operator) {
-            foreach (['pano_access', 'pano_manage_jobs'] as $cap) {
+            foreach (['pano_access', 'pano_manage_jobs', 'pano_manage_settings'] as $cap) {
                 $operator->add_cap($cap);
             }
         }
         $admin = get_role('administrator');
         if ($admin) {
-            foreach (['pano_access', 'pano_manage_jobs', 'pano_manage_finance', 'pano_manage_all'] as $cap) {
+            foreach (['pano_access', 'pano_manage_jobs', 'pano_manage_finance', 'pano_manage_all', 'pano_manage_settings'] as $cap) {
                 $admin->add_cap($cap);
             }
         }
