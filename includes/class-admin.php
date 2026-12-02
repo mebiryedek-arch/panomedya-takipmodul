@@ -4,6 +4,9 @@ defined('ABSPATH') || exit;
 final class PanoMedya_Admin {
     public static function init(): void {
         add_action('admin_menu', [self::class, 'menu']);
+
+        add_submenu_page('users.php', 'Uygulama Şifreleri', 'PANO Uygulama Şifreleri', 'manage_options', 'pano-app-users', [self::class, 'render_app_users']);
+        add_action('admin_post_pano_save_app_user', [self::class, 'save_app_user']);
         add_action('admin_enqueue_scripts', [self::class, 'assets']);
     }
 
@@ -20,6 +23,78 @@ final class PanoMedya_Admin {
             'nonce' => wp_create_nonce('wp_rest'),
             'canFinance' => current_user_can('pano_manage_finance') || current_user_can('pano_manage_all'),
         ]);
+    }
+
+
+    public static function render_app_users(): void {
+        if (!current_user_can('manage_options')) wp_die(esc_html__('Bu sayfaya erişim yetkiniz yok.', 'panomedya'));
+        $users = get_users(['role' => 'pano_operator', 'orderby' => 'display_name', 'order' => 'ASC']);
+        ?>
+        <div class="wrap">
+            <h1>PANO Uygulama Kullanıcıları</h1>
+            <p>Bu bölümden /takip/ portalına giriş yapan kullanıcıların şifrelerini WordPress yönetim panelinden belirleyebilirsiniz. Şifreler WordPress tarafından güvenli biçimde saklanır.</p>
+            <?php if (!empty($_GET['pano_saved'])) : ?><div class="notice notice-success is-dismissible"><p>Uygulama hesabı kaydedildi.</p></div><?php endif; ?>
+            <div class="card" style="max-width:760px;padding:16px;margin:16px 0;">
+                <h2>Yeni uygulama hesabı oluştur</h2>
+                <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
+                    <input type="hidden" name="action" value="pano_save_app_user">
+                    <input type="hidden" name="user_id" value="0">
+                    <?php wp_nonce_field('pano_save_app_user'); ?>
+                    <p><label>Kullanıcı adı<br><input class="regular-text" name="username" required autocomplete="off"></label></p>
+                    <p><label>Görünen ad<br><input class="regular-text" name="display_name" required></label></p>
+                    <p><label>E-posta (isteğe bağlı)<br><input class="regular-text" type="email" name="email"></label></p>
+                    <p><label>Uygulama şifresi (en az 10 karakter)<br><input class="regular-text" type="password" name="password" minlength="10" required autocomplete="new-password"></label></p>
+                    <?php submit_button('Uygulama hesabı oluştur'); ?>
+                </form>
+            </div>
+            <h2>Mevcut hesaplar ve şifre değiştirme</h2>
+            <?php if (!$users) : ?><p>Henüz uygulama hesabı oluşturulmamış.</p><?php else : ?>
+                <?php foreach ($users as $user) : ?>
+                    <div class="card" style="max-width:760px;padding:16px;margin:12px 0;">
+                        <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
+                            <input type="hidden" name="action" value="pano_save_app_user">
+                            <input type="hidden" name="user_id" value="<?php echo esc_attr((string) $user->ID); ?>">
+                            <input type="hidden" name="username" value="<?php echo esc_attr($user->user_login); ?>">
+                            <?php wp_nonce_field('pano_save_app_user'); ?>
+                            <p><strong><?php echo esc_html($user->user_login); ?></strong></p>
+                            <p><label>Görünen ad<br><input class="regular-text" name="display_name" required value="<?php echo esc_attr($user->display_name); ?>"></label></p>
+                            <p><label>E-posta<br><input class="regular-text" type="email" name="email" value="<?php echo esc_attr($user->user_email); ?>"></label></p>
+                            <p><label>Yeni şifre (değiştirmeyeceksen boş bırak)<br><input class="regular-text" type="password" name="password" minlength="10" autocomplete="new-password"></label></p>
+                            <?php submit_button('Bilgileri kaydet', 'secondary', 'submit', false); ?>
+                        </form>
+                    </div>
+                <?php endforeach; ?>
+            <?php endif; ?>
+        </div>
+        <?php
+    }
+
+    public static function save_app_user(): void {
+        if (!current_user_can('manage_options')) wp_die(esc_html__('Yetkiniz yok.', 'panomedya'));
+        check_admin_referer('pano_save_app_user');
+        $id = absint($_POST['user_id'] ?? 0);
+        $username = sanitize_user(wp_unslash($_POST['username'] ?? ''), true);
+        $name = sanitize_text_field(wp_unslash($_POST['display_name'] ?? ''));
+        $email = sanitize_email(wp_unslash($_POST['email'] ?? ''));
+        $password = (string) wp_unslash($_POST['password'] ?? '');
+        if ($name === '' || ($email !== '' && !is_email($email)) || ($password !== '' && strlen($password) < 10)) {
+            wp_die('Ad, e-posta veya şifre bilgilerini kontrol edin. Şifre en az 10 karakter olmalıdır.');
+        }
+        if ($id) {
+            $existing = get_user_by('id', $id);
+            if (!$existing || !in_array('pano_operator', (array) $existing->roles, true)) wp_die('Uygulama hesabı bulunamadı.');
+            $data = ['ID' => $id, 'display_name' => $name, 'user_email' => $email];
+            if ($password !== '') $data['user_pass'] = $password;
+            $result = wp_update_user($data);
+        } else {
+            if ($username === '' || strlen($password) < 10 || username_exists($username)) wp_die('Kullanıcı adı geçersiz, zaten kullanımda veya şifre eksik.');
+            if ($email && email_exists($email)) wp_die('Bu e-posta adresi zaten kullanımda.');
+            $result = wp_insert_user(['user_login' => $username, 'user_pass' => $password, 'display_name' => $name, 'user_email' => $email, 'role' => 'pano_operator']);
+            if (!is_wp_error($result)) update_user_meta($result, 'pano_app_active', 1);
+        }
+        if (is_wp_error($result)) wp_die(esc_html($result->get_error_message()));
+        wp_safe_redirect(add_query_arg(['page' => 'pano-app-users', 'pano_saved' => '1'], admin_url('users.php')));
+        exit;
     }
 
     public static function render(): void {
