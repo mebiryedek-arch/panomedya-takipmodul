@@ -123,6 +123,18 @@ final class PanoMedya_REST {
         $business_id = absint($request['business_id']); $venue_id = absint($request['venue_id']);
         if ($business_id && !$wpdb->get_var($wpdb->prepare("SELECT id FROM " . self::table('businesses') . " WHERE id=%d AND is_active=1", $business_id))) return new WP_REST_Response(['message'=>'Seçilen işletme bulunamadı veya pasif.'],400);
         if ($venue_id && !$wpdb->get_var($wpdb->prepare("SELECT id FROM " . self::table('venues') . " WHERE id=%d AND business_id=%d AND is_active=1", $venue_id, $business_id))) return new WP_REST_Response(['message'=>'Seçilen organizasyon alanı bu işletmeye ait değil.'],400);
+        $category = sanitize_key($request->get_param('category') ?: 'bireysel');
+        if (!in_array($category, ['salon','kurumsal','bireysel'], true)) return new WP_REST_Response(['message'=>'Geçersiz kategori.'],400);
+        $type_ids = array_values(array_unique(array_filter(array_map('absint',(array)$request->get_param('shoot_type_ids')))));
+        $type_snapshot = [];
+        foreach ($type_ids as $type_id) {
+            $type = $wpdb->get_row($wpdb->prepare("SELECT id,name,price FROM ".self::table('shoot_types')." WHERE id=%d AND is_active=1",$type_id),ARRAY_A);
+            if (!$type) return new WP_REST_Response(['message'=>'Seçilen çekim türlerinden biri bulunamadı.'],400);
+            $type_snapshot[] = ['id'=>(int)$type['id'],'name'=>$type['name'],'price'=>(float)$type['price']];
+        }
+        $discount = max(0,(float)$request->get_param('discount_amount'));
+        $total = max(0,(float)$request->get_param('agreed_fee'));
+        $deposits = (array)$request->get_param('deposit_entries');
         $wpdb->query('START TRANSACTION');
         foreach ($crew_ids as $crew_id) {
             if ($crew_preference !== 'any') {
@@ -143,17 +155,30 @@ final class PanoMedya_REST {
         }
         $ok = $wpdb->insert(self::table('jobs'), [
             'title' => sanitize_text_field($request['title']), 'client_id' => absint($request['client_id']),
-            'business_id' => absint($request['business_id']), 'venue_id' => absint($request['venue_id']),
+            'business_id' => $business_id, 'venue_id' => $venue_id,
+            'category' => $category, 'couple_name' => sanitize_text_field($request->get_param('couple_name')),
+            'tel1' => sanitize_text_field($request->get_param('tel1')), 'tel2' => sanitize_text_field($request->get_param('tel2')),
+            'company_name' => sanitize_text_field($request->get_param('company_name')), 'contact_person' => sanitize_text_field($request->get_param('contact_person')),
+            'event_name' => sanitize_text_field($request->get_param('event_name')), 'event_date' => sanitize_text_field($request->get_param('event_date')) ?: null,
+            'linked_job_id' => absint($request->get_param('linked_job_id')), 'selected_types' => wp_json_encode($type_snapshot, JSON_UNESCAPED_UNICODE),
+            'discount_amount' => $discount, 'job_total' => $total,
             'job_type' => sanitize_key($request['job_type'] ?: 'other'), 'crew_preference' => $crew_preference, 'location' => sanitize_text_field($request['location']),
-            'starts_at' => $start, 'ends_at' => $end, 'agreed_fee' => max(0, (float) $request['agreed_fee']),
+            'starts_at' => $start, 'ends_at' => $end, 'agreed_fee' => $total,
             'budget' => max(0, (float) $request['budget']), 'notes' => sanitize_textarea_field($request['notes']),
             'status' => 'planned', 'created_by' => get_current_user_id(),
-        ], ['%s','%d','%d','%d','%s','%s','%s','%s','%s','%f','%f','%s','%s','%d']);
+        ]);
         if (!$ok) { $wpdb->query('ROLLBACK'); return new WP_REST_Response(['message' => 'İş kaydedilemedi.'], 500); }
         $job_id = (int) $wpdb->insert_id;
         foreach ($crew_ids as $crew_id) {
             $assigned = $wpdb->insert(self::table('job_crews'), ['job_id' => $job_id, 'crew_id' => $crew_id], ['%d','%d']);
             if (!$assigned) { $wpdb->query('ROLLBACK'); return new WP_REST_Response(['message' => 'Ekip ataması kaydedilemedi.'], 500); }
+        }
+        foreach ($deposits as $deposit) {
+            $deposit_date = sanitize_text_field($deposit['date'] ?? '');
+            $deposit_amount = (float) ($deposit['amount'] ?? 0);
+            if ($deposit_amount > 0 && preg_match('/^\\d{4}-\\d{2}-\\d{2}$/', $deposit_date)) {
+                $wpdb->insert(self::table('job_payments'), ['job_id'=>$job_id,'payment_type'=>'payment','amount'=>$deposit_amount,'payment_date'=>$deposit_date,'method'=>'other','description'=>'İş kaydı kaporası','created_by'=>get_current_user_id()], ['%d','%s','%f','%s','%s','%s','%d']);
+            }
         }
         $wpdb->query('COMMIT');
         return new WP_REST_Response(['id' => $job_id, 'message' => 'İş ve ekip atamaları oluşturuldu.'], 201);
