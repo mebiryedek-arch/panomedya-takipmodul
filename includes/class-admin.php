@@ -12,6 +12,9 @@ final class PanoMedya_Admin {
     public static function menu(): void {
         add_menu_page('PANO MEDYA', 'PANO MEDYA', 'install_plugins', 'panomedya', [self::class, 'render'], 'dashicons-video-alt3', 26);
         add_submenu_page('panomedya', 'PANO MEDYA Ayarları', 'Ayarlar', 'install_plugins', 'pano-app-users', [self::class, 'render_app_users']);
+
+        add_submenu_page('panomedya', 'İş Durumları', 'İş Durumları', 'install_plugins', 'pano-job-statuses', [self::class, 'render_job_statuses']);
+
     }
 
     public static function assets(string $hook): void {
@@ -99,6 +102,102 @@ final class PanoMedya_Admin {
         if (is_wp_error($result)) wp_die(esc_html($result->get_error_message()));
         wp_safe_redirect(add_query_arg(['page' => 'pano-app-users', 'pano_saved' => '1'], admin_url('admin.php')));
         exit;
+    }
+
+
+    public static function default_job_statuses(): array {
+        return [
+            'pending' => 'Bekliyor',
+            'approved' => 'Onaylandı',
+            'shot' => 'Çekim Yapıldı',
+            'delivered' => 'Teslim Edildi',
+            'cancelled' => 'İptal',
+            'new' => 'Yeni',
+            'planned' => 'Planlandı',
+            'crew_assigned' => 'Ekip Atandı',
+            'completed' => 'Tamamlandı',
+            'in_progress' => 'Devam Ediyor',
+        ];
+    }
+
+    public static function job_statuses(): array {
+        $saved = get_option('pano_job_statuses', []);
+        return is_array($saved) && $saved ? $saved : self::default_job_statuses();
+    }
+
+    public static function render_job_statuses(): void {
+        if (!current_user_can('install_plugins') && !current_user_can('manage_options')) wp_die(esc_html__('Bu sayfaya erişim yetkiniz yok.', 'panomedya'));
+        global $wpdb;
+        $table = $wpdb->prefix . 'pano_jobs';
+        $message = '';
+        if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['pano_save_job_statuses'])) {
+            check_admin_referer('pano_save_job_statuses');
+            $old = self::job_statuses();
+            $posted = isset($_POST['statuses']) && is_array($_POST['statuses']) ? wp_unslash($_POST['statuses']) : [];
+            $next = [];
+            $moves = [];
+            foreach ($posted as $key => $row) {
+                $key = sanitize_key($key);
+                $label = sanitize_text_field($row['label'] ?? '');
+                if ($key === '' || $label === '') continue;
+                if (!empty($row['active'])) {
+                    $next[$key] = $label;
+                } elseif (isset($old[$key])) {
+                    $replacement = sanitize_key($row['replacement'] ?? '');
+                    if ($replacement === '' || (!isset($next[$replacement]) && !isset($old[$replacement]))) {
+                        $message = 'Silinen her durum için aktarılacak bir durum seçin.';
+                        break;
+                    }
+                    if ($replacement === $key) { $message = 'Bir durum kendisine aktarılamaz.'; break; }
+                    $moves[$key] = $replacement;
+                }
+            }
+            $new_key = sanitize_key(wp_unslash($_POST['new_key'] ?? ''));
+            $new_label = sanitize_text_field(wp_unslash($_POST['new_label'] ?? ''));
+            if (!$message && $new_key !== '' && $new_label !== '') {
+                if (isset($old[$new_key]) || isset($next[$new_key])) $message = 'Bu durum kodu zaten kullanılıyor.';
+                else $next[$new_key] = $new_label;
+            }
+            if (!$message && !$next) $message = 'En az bir durum aktif kalmalıdır.';
+            if (!$message) {
+                foreach ($moves as $from => $to) {
+                    if (!isset($next[$to])) { $message = 'Aktarım hedefi aktif durumlar arasında olmalıdır.'; break; }
+                }
+            }
+            if (!$message) {
+                foreach ($moves as $from => $to) $wpdb->update($table, ['status' => $to], ['status' => $from], ['%s'], ['%s']);
+                update_option('pano_job_statuses', $next, false);
+                $message = 'İş durumları kaydedildi. Kullanılan durumlar seçtiğiniz hedefe aktarıldı.';
+            }
+        }
+        $statuses = self::job_statuses();
+        ?>
+        <div class="wrap">
+          <h1>PANO MEDYA – İş Durumları</h1>
+          <p>Durum adlarını düzenleyin, yeni durum ekleyin. Kullanılan bir durumu kapatırken kayıtlarını başka bir aktif duruma aktarabilirsiniz.</p>
+          <?php if ($message) : ?><div class="notice notice-info"><p><?php echo esc_html($message); ?></p></div><?php endif; ?>
+          <form method="post">
+            <?php wp_nonce_field('pano_save_job_statuses'); ?>
+            <table class="widefat striped" style="max-width:900px">
+              <thead><tr><th>Durum adı</th><th>Durum kodu</th><th>Aktif</th><th>Silinen kayıtları aktar</th></tr></thead>
+              <tbody>
+              <?php foreach ($statuses as $key => $label) : ?>
+                <tr>
+                  <td><input type="text" name="statuses[<?php echo esc_attr($key); ?>][label]" value="<?php echo esc_attr($label); ?>" required></td>
+                  <td><code><?php echo esc_html($key); ?></code></td>
+                  <td><label><input type="checkbox" name="statuses[<?php echo esc_attr($key); ?>][active]" value="1" checked> Aktif</label></td>
+                  <td><select name="statuses[<?php echo esc_attr($key); ?>][replacement]"><option value="">Aktif bırakılırsa gerekmez</option><?php foreach ($statuses as $target => $target_label) : if ($target !== $key) : ?><option value="<?php echo esc_attr($target); ?>"><?php echo esc_html($target_label); ?></option><?php endif; endforeach; ?></select></td>
+                </tr>
+              <?php endforeach; ?>
+              </tbody>
+            </table>
+            <h2>Yeni durum ekle</h2>
+            <p><label>Durum kodu <input name="new_key" placeholder="ornek: odeme_bekliyor" pattern="[a-z0-9_-]+"></label>
+            <label>Görünen ad <input name="new_label" placeholder="Ödeme Bekliyor"></label></p>
+            <?php submit_button('Durumları Kaydet', 'primary', 'pano_save_job_statuses'); ?>
+          </form>
+        </div>
+        <?php
     }
 
     public static function render(): void {
