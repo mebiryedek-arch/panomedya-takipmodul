@@ -5,7 +5,7 @@ final class PanoMedya_Admin {
     public static function init(): void {
         add_action('admin_menu', [self::class, 'menu']);
 
-        add_submenu_page('users.php', 'Uygulama Şifreleri', 'PANO Uygulama Parolaları', 'manage_options', 'pano-app-users', [self::class, 'render_app_users']);
+        add_submenu_page('panomedya', 'PANO MEDYA Ayarları', 'Ayarlar', 'manage_options', 'pano-app-users', [self::class, 'render_app_users']);
         add_action('admin_post_pano_save_app_user', [self::class, 'save_app_user']);
         add_action('admin_enqueue_scripts', [self::class, 'assets']);
     }
@@ -96,7 +96,7 @@ final class PanoMedya_Admin {
             }
         }
         if (is_wp_error($result)) wp_die(esc_html($result->get_error_message()));
-        wp_safe_redirect(add_query_arg(['page' => 'pano-app-users', 'pano_saved' => '1'], admin_url('users.php')));
+        wp_safe_redirect(add_query_arg(['page' => 'pano-app-users', 'pano_saved' => '1'], admin_url('admin.php')));
         exit;
     }
 
