@@ -43,7 +43,7 @@ final class PanoMedya_Admin {
                     <p><label>Kullanıcı adı<br><input class="regular-text" name="username" required autocomplete="off"></label></p>
                     <p><label>Görünen ad<br><input class="regular-text" name="display_name" required></label></p>
                     <p><label>E-posta (isteğe bağlı)<br><input class="regular-text" type="email" name="email"></label></p>
-                    <p><label>Uygulama şifresi (en az 10 karakter)<br><input class="regular-text" type="password" name="password" minlength="10" required autocomplete="new-password"></label></p>
+                    <p><label>Uygulama şifresi (en az 10 karakter)<br><input class="regular-text" type="password" name="password" minlength="8" required autocomplete="new-password"></label></p>
                     <?php submit_button('Uygulama hesabı oluştur'); ?>
                 </form>
             </div>
@@ -59,7 +59,7 @@ final class PanoMedya_Admin {
                             <p><strong><?php echo esc_html($user->user_login); ?></strong></p>
                             <p><label>Görünen ad<br><input class="regular-text" name="display_name" required value="<?php echo esc_attr($user->display_name); ?>"></label></p>
                             <p><label>E-posta<br><input class="regular-text" type="email" name="email" value="<?php echo esc_attr($user->user_email); ?>"></label></p>
-                            <p><label>Yeni şifre (değiştirmeyeceksen boş bırak)<br><input class="regular-text" type="password" name="password" minlength="10" autocomplete="new-password"></label></p>
+                            <p><label>Yeni şifre (değiştirmeyeceksen boş bırak)<br><input class="regular-text" type="password" name="password" minlength="8" autocomplete="new-password"></label></p>
                             <?php submit_button('Bilgileri kaydet', 'secondary', 'submit', false); ?>
                         </form>
                     </div>
@@ -77,8 +77,8 @@ final class PanoMedya_Admin {
         $name = sanitize_text_field(wp_unslash($_POST['display_name'] ?? ''));
         $email = sanitize_email(wp_unslash($_POST['email'] ?? ''));
         $password = (string) wp_unslash($_POST['password'] ?? '');
-        if ($name === '' || ($email !== '' && !is_email($email)) || ($password !== '' && strlen($password) < 10)) {
-            wp_die('Ad, e-posta veya şifre bilgilerini kontrol edin. Şifre en az 10 karakter olmalıdır.');
+        if ($name === '' || ($email !== '' && !is_email($email)) || ($password !== '' && strlen($password) < 8)) {
+            wp_die('Ad, e-posta veya şifre bilgilerini kontrol edin. Şifre en az 8 karakter olmalıdır.');
         }
         if ($id) {
             $existing = get_user_by('id', $id);
@@ -87,7 +87,7 @@ final class PanoMedya_Admin {
             if ($password !== '') $data['user_pass'] = $password;
             $result = wp_update_user($data);
         } else {
-            if ($username === '' || strlen($password) < 10 || username_exists($username)) wp_die('Kullanıcı adı geçersiz, zaten kullanımda veya şifre eksik.');
+            if ($username === '' || strlen($password) < 8 || username_exists($username)) wp_die('Kullanıcı adı geçersiz, zaten kullanımda veya şifre eksik.');
             if ($email && email_exists($email)) wp_die('Bu e-posta adresi zaten kullanımda.');
             $result = wp_insert_user(['user_login' => $username, 'user_pass' => $password, 'display_name' => $name, 'user_email' => $email, 'role' => 'pano_operator']);
             if (!is_wp_error($result)) update_user_meta($result, 'pano_app_active', 1);
