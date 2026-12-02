@@ -89,6 +89,18 @@ final class PanoMedya_Installer {
             business_id BIGINT UNSIGNED NULL,
             venue_id BIGINT UNSIGNED NULL,
             title VARCHAR(190) NOT NULL,
+            category VARCHAR(30) NOT NULL DEFAULT 'bireysel',
+            couple_name VARCHAR(190) NULL,
+            tel1 VARCHAR(40) NULL,
+            tel2 VARCHAR(40) NULL,
+            company_name VARCHAR(190) NULL,
+            contact_person VARCHAR(190) NULL,
+            event_name VARCHAR(190) NULL,
+            event_date DATE NULL,
+            linked_job_id BIGINT UNSIGNED NULL,
+            selected_types LONGTEXT NULL,
+            discount_amount DECIMAL(12,2) NOT NULL DEFAULT 0,
+            job_total DECIMAL(12,2) NOT NULL DEFAULT 0,
             job_type VARCHAR(80) NOT NULL DEFAULT 'other',
             crew_preference VARCHAR(20) NOT NULL DEFAULT 'any',
             status VARCHAR(30) NOT NULL DEFAULT 'new',
@@ -188,6 +200,18 @@ final class PanoMedya_Installer {
             KEY job_id (job_id)
         ) $charset;";
 
+        $tables[] = "CREATE TABLE {$p}shoot_types (
+            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+            name VARCHAR(190) NOT NULL,
+            price DECIMAL(12,2) NOT NULL DEFAULT 0,
+            sort_order INT NOT NULL DEFAULT 0,
+            is_active TINYINT(1) NOT NULL DEFAULT 1,
+            created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY  (id),
+            KEY is_active (is_active),
+            KEY sort_order (sort_order)
+        ) $charset;";
+
         foreach ($tables as $sql) {
             dbDelta($sql);
         }
@@ -210,6 +234,13 @@ final class PanoMedya_Installer {
             }
         }
 
+        if (!get_option('pano_medya_shoot_types_seeded')) {
+            $defaults = ['Jimmy Çekimi','Drone Çekimi','Albüm Çekim','Pano Medya Herşey Dahil','Ekonomik Paket','Düğün Hikayesi','Nişan Çekimi','Nikah Çekimi'];
+            foreach ($defaults as $index => $name) {
+                $wpdb->insert($p . 'shoot_types', ['name' => $name, 'price' => 0, 'sort_order' => $index + 1, 'is_active' => 1], ['%s','%f','%d','%d']);
+            }
+            update_option('pano_medya_shoot_types_seeded', 1);
+        }
         update_option('pano_medya_db_version', PANO_MEDYA_VERSION);
         PanoMedya_Portal::register_rewrite();
         flush_rewrite_rules();
