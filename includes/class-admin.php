@@ -10,7 +10,7 @@ final class PanoMedya_Admin {
     }
 
     public static function menu(): void {
-        add_menu_page('PANO MEDYA', 'PANO MEDYA', 'pano_manage_jobs', 'panomedya', [self::class, 'render'], 'dashicons-video-alt3', 26);
+        add_menu_page('PANO MEDYA', 'PANO MEDYA', 'manage_options', 'panomedya', [self::class, 'render'], 'dashicons-video-alt3', 26);
         add_submenu_page('panomedya', 'PANO MEDYA Ayarları', 'Ayarlar', 'manage_options', 'pano-app-users', [self::class, 'render_app_users']);
     }
 
@@ -102,7 +102,7 @@ final class PanoMedya_Admin {
     }
 
     public static function render(): void {
-        if (!current_user_can('pano_manage_jobs') && !current_user_can('pano_manage_all')) wp_die(esc_html__('Bu sayfaya erişim yetkiniz yok.', 'panomedya'));
+        if (!current_user_can('manage_options') && !current_user_can('pano_manage_jobs') && !current_user_can('pano_manage_all')) wp_die(esc_html__('Bu sayfaya erişim yetkiniz yok.', 'panomedya'));
         ?>
         <div class="wrap pano-wrap">
             <header class="pano-header">
