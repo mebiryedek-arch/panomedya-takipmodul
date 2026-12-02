@@ -5,6 +5,10 @@ final class PanoMedya_REST {
     public static function init(): void { add_action('rest_api_init', [self::class, 'routes']); }
 
     public static function routes(): void {
+        register_rest_route('panomedya/v1', '/shoot-types', [
+            ['methods' => WP_REST_Server::READABLE, 'callback' => [self::class, 'list_shoot_types'], 'permission_callback' => [self::class, 'can_manage_jobs']],
+            ['methods' => WP_REST_Server::CREATABLE, 'callback' => [self::class, 'save_shoot_types'], 'permission_callback' => [self::class, 'can_manage_jobs']],
+        ]);
         register_rest_route('panomedya/v1', '/jobs', [
             ['methods' => WP_REST_Server::READABLE, 'callback' => [self::class, 'list_jobs'], 'permission_callback' => [self::class, 'can_manage_jobs']],
             ['methods' => WP_REST_Server::CREATABLE, 'callback' => [self::class, 'create_job'], 'permission_callback' => [self::class, 'can_manage_jobs'],
@@ -63,6 +67,34 @@ final class PanoMedya_REST {
     public static function can_manage_jobs(): bool { return current_user_can('pano_manage_jobs') || current_user_can('pano_manage_all'); }
     public static function can_manage_finance(): bool { return current_user_can('pano_manage_finance') || current_user_can('pano_manage_all'); }
     private static function table(string $name): string { global $wpdb; return $wpdb->prefix . 'pano_' . $name; }
+
+    public static function list_shoot_types(WP_REST_Request $request): WP_REST_Response {
+        global $wpdb;
+        return rest_ensure_response($wpdb->get_results("SELECT id,name,price,sort_order,is_active FROM " . self::table('shoot_types') . " WHERE is_active=1 ORDER BY sort_order,id", ARRAY_A) ?: []);
+    }
+
+    public static function save_shoot_types(WP_REST_Request $request): WP_REST_Response {
+        global $wpdb;
+        if (!current_user_can('pano_manage_all') && !current_user_can('manage_options')) return new WP_REST_Response(['message'=>'Bu ayarı değiştirme yetkiniz yok.'],403);
+        $items = $request->get_json_params();
+        if (!is_array($items) || !$items) return new WP_REST_Response(['message'=>'En az bir çekim türü girin.'],400);
+        $wpdb->query('START TRANSACTION');
+        $wpdb->query("UPDATE " . self::table('shoot_types') . " SET is_active=0");
+        foreach (array_values($items) as $index => $item) {
+            $name = sanitize_text_field($item['name'] ?? '');
+            $price = max(0, (float) ($item['price'] ?? 0));
+            if ($name === '') { $wpdb->query('ROLLBACK'); return new WP_REST_Response(['message'=>'Çekim türü adı boş olamaz.'],400); }
+            $id = absint($item['id'] ?? 0);
+            if ($id) {
+                $ok = $wpdb->update(self::table('shoot_types'), ['name'=>$name,'price'=>$price,'sort_order'=>$index+1,'is_active'=>1], ['id'=>$id], ['%s','%f','%d','%d'], ['%d']);
+            } else {
+                $ok = $wpdb->insert(self::table('shoot_types'), ['name'=>$name,'price'=>$price,'sort_order'=>$index+1,'is_active'=>1], ['%s','%f','%d','%d']);
+            }
+            if ($ok === false) { $wpdb->query('ROLLBACK'); return new WP_REST_Response(['message'=>'Çekim türleri kaydedilemedi.'],500); }
+        }
+        $wpdb->query('COMMIT');
+        return self::list_shoot_types($request);
+    }
 
     public static function list_jobs(WP_REST_Request $request): WP_REST_Response {
         global $wpdb;
