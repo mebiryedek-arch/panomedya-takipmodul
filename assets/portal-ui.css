@@ -102,3 +102,6 @@ html,body.pano-portal-body{width:100%;max-width:100%;overflow-x:hidden}
 .pano-install-card .pano-primary-button,.pano-install-card .pano-client-cancel{width:100%;margin-top:8px}
 .pano-install-help{padding:10px 12px;border-radius:9px;background:#f3f6fa;color:#40516a!important}
 @media(max-width:650px){.pano-view-switch{width:100%;justify-content:stretch}.pano-view-switch button{flex:1}.pano-panel-head{flex-wrap:wrap}.pano-panel-head .pano-view-switch{margin-top:8px}.pano-job-status{min-width:118px}}
+
+/* Dashboard monthly holiday list */
+.pano-holiday-list{padding:4px 20px 16px}.pano-holiday-list ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;list-style:none;margin:0;padding:0}.pano-holiday-list li{display:flex;align-items:center;gap:12px;padding:11px 13px;border:1px solid #f0dfc3;border-radius:9px;background:#fffaf1;color:#79551f;font-size:12px}.pano-holiday-list li strong{flex:0 0 auto;color:#986019;font-size:11px}.pano-holiday-list li span{font-weight:650}.pano-holiday-list .pano-empty{margin:0;padding:8px 0;color:#8591a1;font-size:12px}
