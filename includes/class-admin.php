@@ -19,7 +19,8 @@ final class PanoMedya_Admin {
     }
 
     public static function assets(string $hook): void {
-        if ($hook !== 'toplevel_page_panomedya') return;
+        $page = sanitize_key(wp_unslash($_GET['page'] ?? ''));
+        if ($hook !== 'toplevel_page_panomedya' && $page !== 'pano-app-users') return;
         wp_enqueue_style('panomedya-admin', PANO_MEDYA_URL . 'assets/admin.css', [], PANO_MEDYA_VERSION);
         wp_enqueue_script('panomedya-admin', PANO_MEDYA_URL . 'assets/admin.js', [], PANO_MEDYA_VERSION, true);
         wp_localize_script('panomedya-admin', 'PanoMedya', [
