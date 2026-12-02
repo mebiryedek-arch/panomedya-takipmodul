@@ -10,8 +10,8 @@ final class PanoMedya_Admin {
     }
 
     public static function menu(): void {
-        add_menu_page('PANO MEDYA', 'PANO MEDYA', 'manage_options', 'panomedya', [self::class, 'render'], 'dashicons-video-alt3', 26);
-        add_submenu_page('panomedya', 'PANO MEDYA Ayarları', 'Ayarlar', 'manage_options', 'pano-app-users', [self::class, 'render_app_users']);
+        add_menu_page('PANO MEDYA', 'PANO MEDYA', 'install_plugins', 'panomedya', [self::class, 'render'], 'dashicons-video-alt3', 26);
+        add_submenu_page('panomedya', 'PANO MEDYA Ayarları', 'Ayarlar', 'install_plugins', 'pano-app-users', [self::class, 'render_app_users']);
     }
 
     public static function assets(string $hook): void {
@@ -27,7 +27,7 @@ final class PanoMedya_Admin {
 
 
     public static function render_app_users(): void {
-        if (!current_user_can('manage_options')) wp_die(esc_html__('Bu sayfaya erişim yetkiniz yok.', 'panomedya'));
+        if (!current_user_can('install_plugins') && !current_user_can('manage_options')) wp_die(esc_html__('Bu sayfaya erişim yetkiniz yok.', 'panomedya'));
         $users = get_users(['role' => 'pano_operator', 'orderby' => 'display_name', 'order' => 'ASC']);
         ?>
         <div class="wrap">
@@ -71,7 +71,7 @@ final class PanoMedya_Admin {
     }
 
     public static function save_app_user(): void {
-        if (!current_user_can('manage_options')) wp_die(esc_html__('Yetkiniz yok.', 'panomedya'));
+        if (!current_user_can('install_plugins') && !current_user_can('manage_options')) wp_die(esc_html__('Yetkiniz yok.', 'panomedya'));
         check_admin_referer('pano_save_app_user');
         $id = absint($_POST['user_id'] ?? 0);
         $username = sanitize_user(wp_unslash($_POST['username'] ?? ''), true);
@@ -102,7 +102,7 @@ final class PanoMedya_Admin {
     }
 
     public static function render(): void {
-        if (!current_user_can('manage_options') && !current_user_can('pano_manage_jobs') && !current_user_can('pano_manage_all')) wp_die(esc_html__('Bu sayfaya erişim yetkiniz yok.', 'panomedya'));
+        if (!current_user_can('install_plugins') && !current_user_can('manage_options') && !current_user_can('pano_manage_jobs') && !current_user_can('pano_manage_all')) wp_die(esc_html__('Bu sayfaya erişim yetkiniz yok.', 'panomedya'));
         ?>
         <div class="wrap pano-wrap">
             <header class="pano-header">
