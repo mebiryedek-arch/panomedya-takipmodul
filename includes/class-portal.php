@@ -197,6 +197,7 @@ final class PanoMedya_Portal {
             <a href="#accounts" data-page="accounts" title="Cari Hesaplar"><span>₺</span><b>Cari Hesaplar</b></a>
             <a href="#reports" data-page="reports" title="Raporlar"><span>▥</span><b>Raporlar</b></a>
             <?php if (current_user_can('manage_options')) : ?><a href="#settings" data-page="settings" title="Uygulama Kullanıcıları"><span>⚙</span><b>Uygulama Kullanıcıları</b></a><?php endif; ?>
+            <?php if (current_user_can('pano_manage_settings') || current_user_can('pano_manage_all') || current_user_can('manage_options')) : ?><a href="#shoot-types" data-page="shoot-types" title="Çekim Türleri"><span>₺</span><b>Çekim Türleri</b></a><?php endif; ?>
         </nav>
         <div class="pano-sidebar-bottom"><span class="pano-user-avatar"><?php echo esc_html(substr(wp_get_current_user()->display_name, 0, 1)); ?></span><span class="pano-user-copy"><strong><?php echo esc_html(wp_get_current_user()->display_name); ?></strong><small>Yetkili kullanıcı</small></span><a href="<?php echo esc_url(wp_logout_url(home_url('/takip/'))); ?>" aria-label="Çıkış yap" title="Çıkış yap">↪</a></div>
     </aside>
