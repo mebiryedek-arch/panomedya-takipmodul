@@ -42,7 +42,7 @@ jobs:
       - name: Publish direct installable ZIP
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.4.3
-          name: PANO MEDYA İş Takip v1.4.3
+          tag_name: v1.4.4
+          name: PANO MEDYA İş Takip v1.4.4
           files: dist/panomedya-takip.zip
           generate_release_notes: false
