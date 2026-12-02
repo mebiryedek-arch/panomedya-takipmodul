@@ -39,19 +39,23 @@ final class PanoMedya_Portal {
 
 
     public static function keep_portal_users_out_of_admin(): void {
-        if (is_user_logged_in() && !current_user_can('manage_options')) {
+        if (!is_user_logged_in()) {
+            return;
+        }
+        $user = wp_get_current_user();
+        // Only dedicated portal accounts are redirected. WordPress administrators
+        // and other legitimate WordPress roles retain access to wp-admin.
+        if (in_array('pano_operator', (array) $user->roles, true) && !current_user_can('manage_options')) {
             wp_safe_redirect(home_url('/takip/'));
             exit;
         }
     }
 
     public static function route_wp_login_to_portal(): void {
-        $action = isset($_REQUEST['action']) ? sanitize_key(wp_unslash($_REQUEST['action'])) : 'login';
-        if ($action === 'logout') { return; }
-        if (!current_user_can('manage_options')) {
-            wp_safe_redirect(home_url('/takip/'));
-            exit;
-        }
+        // Keep the native WordPress login available for site administrators.
+        // Portal users sign in through the portal login form; this hook must not
+        // redirect wp-login.php or prevent administrators from authenticating.
+        return;
     }
 
     public static function hide_admin_bar(bool $show): bool {
