@@ -6,6 +6,7 @@ final class PanoMedya_REST {
 
     public static function routes(): void {
         register_rest_route('panomedya/v1', '/job-statuses', ['methods' => WP_REST_Server::READABLE, 'callback' => static function () { return rest_ensure_response(PanoMedya_Admin::job_statuses()); }, 'permission_callback' => [self::class, 'can_manage_jobs']]);
+        register_rest_route('panomedya/v1', '/job-categories', ['methods' => WP_REST_Server::READABLE, 'callback' => static function () { return rest_ensure_response(PanoMedya_Admin::job_categories()); }, 'permission_callback' => [self::class, 'can_manage_jobs']]);
         register_rest_route('panomedya/v1', '/shoot-types', [
             ['methods' => WP_REST_Server::READABLE, 'callback' => [self::class, 'list_shoot_types'], 'permission_callback' => [self::class, 'can_manage_jobs']],
             ['methods' => WP_REST_Server::CREATABLE, 'callback' => [self::class, 'save_shoot_types'], 'permission_callback' => [self::class, 'can_manage_jobs']],
@@ -125,7 +126,7 @@ final class PanoMedya_REST {
         if ($business_id && !$wpdb->get_var($wpdb->prepare("SELECT id FROM " . self::table('businesses') . " WHERE id=%d AND is_active=1", $business_id))) return new WP_REST_Response(['message'=>'Seçilen işletme bulunamadı veya pasif.'],400);
         if ($venue_id && !$wpdb->get_var($wpdb->prepare("SELECT id FROM " . self::table('venues') . " WHERE id=%d AND business_id=%d AND is_active=1", $venue_id, $business_id))) return new WP_REST_Response(['message'=>'Seçilen organizasyon alanı bu işletmeye ait değil.'],400);
         $category = sanitize_key($request->get_param('category') ?: 'bireysel');
-        if (!in_array($category, ['salon','kurumsal','bireysel'], true)) return new WP_REST_Response(['message'=>'Geçersiz kategori.'],400);
+        if (!array_key_exists($category, PanoMedya_Admin::job_categories())) return new WP_REST_Response(['message'=>'Geçersiz kategori.'],400);
         $type_ids = array_values(array_unique(array_filter(array_map('absint',(array)$request->get_param('shoot_type_ids')))));
         $type_snapshot = [];
         foreach ($type_ids as $type_id) {
@@ -228,7 +229,7 @@ final class PanoMedya_REST {
             }
         }
         $job_data = ['title'=>$title,'client_id'=>$client_id,'business_id'=>$business_id,'venue_id'=>$venue_id,'job_type'=>$job_type,'crew_preference'=>$crew_preference,'agreed_fee'=>$agreed_fee,'budget'=>$budget,'location'=>$location,'notes'=>$notes,'starts_at'=>$start,'ends_at'=>$end,'status'=>$status];
-        foreach (['category','couple_name','tel1','tel2','company_name','contact_person','event_name','event_date','linked_job_id','discount_amount'] as $field) { if ($request->has_param($field)) { $value=$request->get_param($field); $job_data[$field]=in_array($field,['linked_job_id'],true)?absint($value):(in_array($field,['discount_amount'],true)?max(0,(float)$value):sanitize_text_field($value)); } }
+        foreach (['category','couple_name','tel1','tel2','company_name','contact_person','event_name','event_date','linked_job_id','discount_amount'] as $field) { if ($request->has_param($field)) { $value=$request->get_param($field); if ($field === 'category') { $value = sanitize_key($value); if (!array_key_exists($value, PanoMedya_Admin::job_categories())) return new WP_REST_Response(['message'=>'Geçersiz kategori.'],400); } $job_data[$field]=in_array($field,['linked_job_id'],true)?absint($value):(in_array($field,['discount_amount'],true)?max(0,(float)$value):sanitize_text_field($value)); } }
         if ($request->has_param('agreed_fee')) $job_data['job_total']=$agreed_fee;
         if ($request->has_param('shoot_type_ids')) { $snap=[]; foreach ((array)$request->get_param('shoot_type_ids') as $type_id) { $t=$wpdb->get_row($wpdb->prepare("SELECT id,name,price FROM ".self::table('shoot_types')." WHERE id=%d AND is_active=1",absint($type_id)),ARRAY_A); if($t)$snap[]=['id'=>(int)$t['id'],'name'=>$t['name'],'price'=>(float)$t['price']]; } $job_data['selected_types']=wp_json_encode($snap,JSON_UNESCAPED_UNICODE); }
         $updated = $wpdb->update(self::table('jobs'), $job_data, ['id'=>$job_id]);
