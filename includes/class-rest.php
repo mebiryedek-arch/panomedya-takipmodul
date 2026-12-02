@@ -5,6 +5,7 @@ final class PanoMedya_REST {
     public static function init(): void { add_action('rest_api_init', [self::class, 'routes']); }
 
     public static function routes(): void {
+        register_rest_route('panomedya/v1', '/job-statuses', ['methods' => WP_REST_Server::READABLE, 'callback' => static function () { return rest_ensure_response(PanoMedya_Admin::job_statuses()); }, 'permission_callback' => [self::class, 'can_manage_jobs']]);
         register_rest_route('panomedya/v1', '/shoot-types', [
             ['methods' => WP_REST_Server::READABLE, 'callback' => [self::class, 'list_shoot_types'], 'permission_callback' => [self::class, 'can_manage_jobs']],
             ['methods' => WP_REST_Server::CREATABLE, 'callback' => [self::class, 'save_shoot_types'], 'permission_callback' => [self::class, 'can_manage_jobs']],
@@ -190,7 +191,7 @@ final class PanoMedya_REST {
         $job_id = absint($request['id']);
         $existing = $wpdb->get_row($wpdb->prepare("SELECT * FROM " . self::table('jobs') . " WHERE id=%d", $job_id), ARRAY_A);
         if (!$existing) return new WP_REST_Response(['message' => 'İş kaydı bulunamadı.'], 404);
-        $allowed = ['new', 'planned', 'crew_assigned', 'shot', 'completed', 'cancelled', 'in_progress', 'pending', 'approved', 'delivered'];
+        $allowed = array_keys(PanoMedya_Admin::job_statuses());
         $status = sanitize_key($request->get_param('status') ?? $existing['status']);
         if (!in_array($status, $allowed, true)) return new WP_REST_Response(['message' => 'Geçersiz iş durumu.'], 400);
         $title = sanitize_text_field($request->get_param('title') ?? $existing['title']);
