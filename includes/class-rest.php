@@ -317,13 +317,14 @@ final class PanoMedya_REST {
         $password = (string) $request->get_param('password');
         $name = sanitize_text_field((string) $request->get_param('name'));
         $email = sanitize_email((string) $request->get_param('email'));
-        if ($username === '' || strlen($password) < 10 || $name === '') return new WP_REST_Response(['message' => 'Kullanıcı adı, ad ve en az 10 karakterli şifre gereklidir.'], 400);
+        if ($username === '' || strlen($password) < 8 || $name === '') return new WP_REST_Response(['message' => 'Kullanıcı adı, ad ve en az 8 karakterli uygulama parolası gereklidir.'], 400);
         if (username_exists($username)) return new WP_REST_Response(['message' => 'Bu kullanıcı adı zaten kullanılıyor.'], 409);
         if ($email && !is_email($email)) return new WP_REST_Response(['message' => 'E-posta adresi geçerli değil.'], 400);
         if ($email && email_exists($email)) return new WP_REST_Response(['message' => 'Bu e-posta adresi zaten kayıtlı.'], 409);
-        $id = wp_insert_user(['user_login' => $username, 'user_pass' => $password, 'display_name' => $name, 'user_email' => $email, 'role' => 'pano_operator']);
+        $id = wp_insert_user(['user_login' => $username, 'user_pass' => wp_generate_password(48, true, true), 'display_name' => $name, 'user_email' => $email, 'role' => 'pano_operator']);
         if (is_wp_error($id)) return new WP_REST_Response(['message' => $id->get_error_message()], 400);
         update_user_meta($id, 'pano_app_active', 1);
+        update_user_meta($id, 'pano_app_password_hash', wp_hash_password($password));
         return new WP_REST_Response(['id' => (int) $id, 'message' => 'Uygulama hesabı oluşturuldu.'], 201);
     }
 
@@ -338,8 +339,8 @@ final class PanoMedya_REST {
         if ($email && !is_email($email)) return new WP_REST_Response(['message' => 'E-posta adresi geçerli değil.'], 400);
         $data = ['ID' => $id, 'display_name' => $name, 'user_email' => $email];
         if ($password !== '') {
-            if (strlen($password) < 10) return new WP_REST_Response(['message' => 'Yeni şifre en az 10 karakter olmalıdır.'], 400);
-            $data['user_pass'] = $password;
+            if (strlen($password) < 8) return new WP_REST_Response(['message' => 'Yeni uygulama parolası en az 8 karakter olmalıdır.'], 400);
+            update_user_meta($id, 'pano_app_password_hash', wp_hash_password($password));
         }
         $result = wp_update_user($data);
         if (is_wp_error($result)) return new WP_REST_Response(['message' => $result->get_error_message()], 400);
