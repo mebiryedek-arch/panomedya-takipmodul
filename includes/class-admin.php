@@ -33,43 +33,86 @@ final class PanoMedya_Admin {
     public static function render_app_users(): void {
         if (!current_user_can('install_plugins') && !current_user_can('manage_options')) wp_die(esc_html__('Bu sayfaya erişim yetkiniz yok.', 'panomedya'));
         $users = get_users(['role' => 'pano_operator', 'orderby' => 'display_name', 'order' => 'ASC']);
+        $total_users = count($users);
+        $active_users = 0;
+        foreach ($users as $app_user) {
+            if ((int) get_user_meta($app_user->ID, 'pano_app_active', true) !== 0) $active_users++;
+        }
         ?>
-        <div class="wrap">
-            <h1>PANO MEDYA Ayarları</h1>
-            <h2>Uygulama Kullanıcıları ve Parolaları</h2>
-            <p>Burada belirlediğiniz parola yalnızca /takip/ uygulamasında kullanılır. WordPress yönetim paneli giriş parolanız değişmez. İstediğiniz normal parolayı yazabilirsiniz (en az 8 karakter).</p>
-            <?php if (!empty($_GET['pano_saved'])) : ?><div class="notice notice-success is-dismissible"><p>Uygulama parolası kaydedildi.</p></div><?php endif; ?>
-            <div class="card" style="max-width:760px;padding:16px;margin:16px 0;">
-                <h2>Yeni uygulama hesabı oluştur</h2>
-                <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
-                    <input type="hidden" name="action" value="pano_save_app_user">
-                    <input type="hidden" name="user_id" value="0">
-                    <?php wp_nonce_field('pano_save_app_user'); ?>
-                    <p><label>Kullanıcı adı<br><input class="regular-text" name="username" required autocomplete="off"></label></p>
-                    <p><label>Görünen ad<br><input class="regular-text" name="display_name" required></label></p>
-                    <p><label>E-posta (isteğe bağlı)<br><input class="regular-text" type="email" name="email"></label></p>
-                    <p><label>Uygulama parolası (en az 8 karakter)<br><input class="regular-text" type="password" name="password" minlength="8" required autocomplete="new-password"></label></p>
-                    <?php submit_button('Uygulama kullanıcısı oluştur'); ?>
-                </form>
-            </div>
-            <h2>Mevcut kullanıcılar ve uygulama parolası belirleme</h2>
-            <?php if (!$users) : ?><p>Henüz uygulama hesabı oluşturulmamış.</p><?php else : ?>
-                <?php foreach ($users as $user) : ?>
-                    <div class="card" style="max-width:760px;padding:16px;margin:12px 0;">
-                        <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
-                            <input type="hidden" name="action" value="pano_save_app_user">
-                            <input type="hidden" name="user_id" value="<?php echo esc_attr((string) $user->ID); ?>">
-                            <input type="hidden" name="username" value="<?php echo esc_attr($user->user_login); ?>">
-                            <?php wp_nonce_field('pano_save_app_user'); ?>
-                            <p><strong><?php echo esc_html($user->user_login); ?></strong></p>
-                            <p><label>Görünen ad<br><input class="regular-text" name="display_name" required value="<?php echo esc_attr($user->display_name); ?>"></label></p>
-                            <p><label>E-posta<br><input class="regular-text" type="email" name="email" value="<?php echo esc_attr($user->user_email); ?>"></label></p>
-                            <p><label>Yeni uygulama parolası (değiştirmeyeceksen boş bırak)<br><input class="regular-text" type="password" name="password" minlength="8" autocomplete="new-password"></label></p>
-                            <?php submit_button('Bilgileri kaydet', 'secondary', 'submit', false); ?>
-                        </form>
-                    </div>
-                <?php endforeach; ?>
+        <div class="wrap pano-users-wrap">
+            <header class="pano-users-hero">
+                <div class="pano-users-hero-copy">
+                    <span class="pano-users-eyebrow">PANO MEDYA · YÖNETİM MERKEZİ</span>
+                    <h1>Uygulama kullanıcıları</h1>
+                    <p>Takip portalına erişen ekibinizi yönetin, hesap bilgilerini güncelleyin ve güvenli parola atayın.</p>
+                </div>
+                <div class="pano-users-hero-mark" aria-hidden="true"><span class="dashicons dashicons-shield-alt"></span></div>
+            </header>
+
+            <?php if (!empty($_GET['pano_saved'])) : ?>
+                <div class="notice notice-success is-dismissible pano-users-notice"><p><strong>Kaydedildi.</strong> Uygulama hesabı bilgileri güncellendi.</p></div>
             <?php endif; ?>
+
+            <section class="pano-users-metrics" aria-label="Kullanıcı özeti">
+                <article><span class="dashicons dashicons-groups"></span><div><small>Toplam hesap</small><strong><?php echo esc_html((string) $total_users); ?></strong></div></article>
+                <article><span class="dashicons dashicons-yes-alt"></span><div><small>Portal erişimi açık</small><strong><?php echo esc_html((string) $active_users); ?></strong></div></article>
+                <article><span class="dashicons dashicons-lock"></span><div><small>Güvenlik</small><strong>Korunan</strong></div></article>
+            </section>
+
+            <div class="pano-users-layout">
+                <section class="pano-users-panel pano-users-create">
+                    <div class="pano-users-section-head">
+                        <div><span class="pano-users-step">01 · YENİ HESAP</span><h2>Ekibine kullanıcı ekle</h2><p>Yeni ekip üyesi için portal giriş bilgilerini oluşturun.</p></div>
+                        <span class="dashicons dashicons-user-plus"></span>
+                    </div>
+                    <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" class="pano-users-form">
+                        <input type="hidden" name="action" value="pano_save_app_user">
+                        <input type="hidden" name="user_id" value="0">
+                        <?php wp_nonce_field('pano_save_app_user'); ?>
+                        <label><span>Kullanıcı adı <em>*</em></span><input class="regular-text" name="username" required autocomplete="off" placeholder="ornek.kullanici"></label>
+                        <label><span>Görünen ad <em>*</em></span><input class="regular-text" name="display_name" required placeholder="Ad Soyad"></label>
+                        <label><span>E-posta adresi</span><input class="regular-text" type="email" name="email" placeholder="ornek@firma.com"></label>
+                        <label><span>Uygulama parolası <em>*</em></span><input class="regular-text" type="password" name="password" minlength="8" required autocomplete="new-password" placeholder="En az 8 karakter"></label>
+                        <p class="pano-users-hint"><span class="dashicons dashicons-info-outline"></span> Bu parola yalnızca <code>/takip/</code> portalında kullanılır. WordPress yönetici parolasını değiştirmez.</p>
+                        <button type="submit" class="button button-primary pano-users-submit"><span class="dashicons dashicons-plus-alt2"></span> Uygulama hesabı oluştur</button>
+                    </form>
+                </section>
+
+                <section class="pano-users-panel pano-users-list">
+                    <div class="pano-users-section-head">
+                        <div><span class="pano-users-step">02 · HESAP YÖNETİMİ</span><h2>Mevcut kullanıcılar</h2><p>Hesap bilgilerini düzenleyin veya yeni parola belirleyin.</p></div>
+                        <span class="pano-users-count"><?php echo esc_html((string) $total_users); ?> hesap</span>
+                    </div>
+                    <?php if (!$users) : ?>
+                        <div class="pano-users-empty"><span class="dashicons dashicons-admin-users"></span><strong>Henüz uygulama hesabı yok</strong><p>İlk ekip hesabını oluşturduğunuzda burada listelenecek.</p></div>
+                    <?php else : ?>
+                        <div class="pano-users-cards">
+                            <?php foreach ($users as $user) : ?>
+                                <article class="pano-user-card">
+                                    <div class="pano-user-card-top">
+                                        <span class="pano-user-avatar"><?php echo esc_html(mb_strtoupper(mb_substr($user->display_name ?: $user->user_login, 0, 1))); ?></span>
+                                        <div class="pano-user-identity"><strong><?php echo esc_html($user->display_name ?: $user->user_login); ?></strong><span>@<?php echo esc_html($user->user_login); ?></span></div>
+                                        <span class="pano-user-state"><i></i> Uygulama hesabı</span>
+                                    </div>
+                                    <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" class="pano-users-form pano-user-edit-form">
+                                        <input type="hidden" name="action" value="pano_save_app_user">
+                                        <input type="hidden" name="user_id" value="<?php echo esc_attr((string) $user->ID); ?>">
+                                        <input type="hidden" name="username" value="<?php echo esc_attr($user->user_login); ?>">
+                                        <?php wp_nonce_field('pano_save_app_user'); ?>
+                                        <div class="pano-user-fields">
+                                            <label><span>Görünen ad</span><input class="regular-text" name="display_name" required value="<?php echo esc_attr($user->display_name); ?>"></label>
+                                            <label><span>E-posta</span><input class="regular-text" type="email" name="email" value="<?php echo esc_attr($user->user_email); ?>"></label>
+                                            <label class="pano-user-password"><span>Yeni uygulama parolası</span><input class="regular-text" type="password" name="password" minlength="8" autocomplete="new-password" placeholder="Değiştirmeyeceksen boş bırak"></label>
+                                        </div>
+                                        <div class="pano-user-card-footer"><small>Parola boş bırakılırsa mevcut parola korunur.</small><button type="submit" class="button button-secondary pano-users-save"><span class="dashicons dashicons-saved"></span> Değişiklikleri kaydet</button></div>
+                                    </form>
+                                </article>
+                            <?php endforeach; ?>
+                        </div>
+                    <?php endif; ?>
+                </section>
+            </div>
+            <p class="pano-users-footnote"><span class="dashicons dashicons-lock"></span> Parolalar güvenli parola özeti olarak saklanır; mevcut parolalar görüntülenemez.</p>
         </div>
         <?php
     }
