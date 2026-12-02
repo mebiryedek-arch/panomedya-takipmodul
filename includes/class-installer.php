@@ -204,6 +204,7 @@ final class PanoMedya_Installer {
             id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
             name VARCHAR(190) NOT NULL,
             price DECIMAL(12,2) NOT NULL DEFAULT 0,
+            color VARCHAR(7) NOT NULL DEFAULT '#4778B8',
             sort_order INT NOT NULL DEFAULT 0,
             is_active TINYINT(1) NOT NULL DEFAULT 1,
             created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
