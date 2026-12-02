@@ -76,13 +76,30 @@ final class PanoMedya_Portal {
             if (!wp_verify_nonce($nonce, 'pano_portal_login')) {
                 $error = 'Oturum doğrulanamadı. Lütfen tekrar deneyin.';
             } else {
-                $creds = [
-                    'user_login' => isset($_POST['log']) ? sanitize_text_field(wp_unslash($_POST['log'])) : '',
-                    'user_password' => isset($_POST['pwd']) ? (string) wp_unslash($_POST['pwd']) : '',
-                    'remember' => !empty($_POST['rememberme']),
-                ];
-                $user = wp_signon($creds, is_ssl());
-                if (is_wp_error($user)) {
+                $username = sanitize_user(wp_unslash($_POST['log'] ?? ''), true);
+                $password = (string) wp_unslash($_POST['pwd'] ?? '');
+                $user = get_user_by('login', $username);
+                $authenticated = false;
+                if ($user && in_array('pano_operator', (array) $user->roles, true)) {
+                    $app_hash = (string) get_user_meta($user->ID, 'pano_app_password_hash', true);
+                    if ($app_hash !== '') {
+                        $authenticated = wp_check_password($password, $app_hash, $user->ID);
+                    } else {
+                        // One-time compatibility for portal accounts created before separate app passwords.
+                        $authenticated = wp_check_password($password, $user->user_pass, $user->ID);
+                        if ($authenticated) update_user_meta($user->ID, 'pano_app_password_hash', wp_hash_password($password));
+                    }
+                    if ($authenticated) {
+                        wp_set_current_user($user->ID);
+                        wp_set_auth_cookie($user->ID, !empty($_POST['rememberme']), is_ssl());
+                        do_action('wp_login', $user->user_login, $user);
+                    }
+                } else {
+                    $creds = ['user_login' => $username, 'user_password' => $password, 'remember' => !empty($_POST['rememberme'])];
+                    $signed_in = wp_signon($creds, is_ssl());
+                    $authenticated = !is_wp_error($signed_in);
+                }
+                if (!$authenticated) {
                     $error = 'Kullanıcı adı veya şifre hatalı.';
                 } else {
                     wp_safe_redirect(home_url('/takip/'));
