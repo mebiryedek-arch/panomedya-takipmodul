@@ -75,7 +75,7 @@ final class PanoMedya_REST {
 
     public static function save_shoot_types(WP_REST_Request $request): WP_REST_Response {
         global $wpdb;
-        if (!current_user_can('pano_manage_all') && !current_user_can('manage_options')) return new WP_REST_Response(['message'=>'Bu ayarı değiştirme yetkiniz yok.'],403);
+        if (!current_user_can('pano_manage_settings') && !current_user_can('pano_manage_all') && !current_user_can('manage_options')) return new WP_REST_Response(['message'=>'Bu ayarı değiştirme yetkiniz yok.'],403);
         $items = $request->get_json_params();
         if (!is_array($items) || !$items) return new WP_REST_Response(['message'=>'En az bir çekim türü girin.'],400);
         $wpdb->query('START TRANSACTION');
