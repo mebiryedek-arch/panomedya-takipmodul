@@ -5,13 +5,13 @@ final class PanoMedya_Admin {
     public static function init(): void {
         add_action('admin_menu', [self::class, 'menu']);
 
-        add_submenu_page('panomedya', 'PANO MEDYA Ayarları', 'Ayarlar', 'manage_options', 'pano-app-users', [self::class, 'render_app_users']);
         add_action('admin_post_pano_save_app_user', [self::class, 'save_app_user']);
         add_action('admin_enqueue_scripts', [self::class, 'assets']);
     }
 
     public static function menu(): void {
         add_menu_page('PANO MEDYA', 'PANO MEDYA', 'pano_manage_jobs', 'panomedya', [self::class, 'render'], 'dashicons-video-alt3', 26);
+        add_submenu_page('panomedya', 'PANO MEDYA Ayarları', 'Ayarlar', 'manage_options', 'pano-app-users', [self::class, 'render_app_users']);
     }
 
     public static function assets(string $hook): void {
@@ -31,7 +31,8 @@ final class PanoMedya_Admin {
         $users = get_users(['role' => 'pano_operator', 'orderby' => 'display_name', 'order' => 'ASC']);
         ?>
         <div class="wrap">
-            <h1>PANO Uygulama Parolaları</h1>
+            <h1>PANO MEDYA Ayarları</h1>
+            <h2>Uygulama Kullanıcıları ve Parolaları</h2>
             <p>Burada belirlediğiniz parola yalnızca /takip/ uygulamasında kullanılır. WordPress yönetim paneli giriş parolanız değişmez. İstediğiniz normal parolayı yazabilirsiniz (en az 8 karakter).</p>
             <?php if (!empty($_GET['pano_saved'])) : ?><div class="notice notice-success is-dismissible"><p>Uygulama parolası kaydedildi.</p></div><?php endif; ?>
             <div class="card" style="max-width:760px;padding:16px;margin:16px 0;">
