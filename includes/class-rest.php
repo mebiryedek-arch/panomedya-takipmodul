@@ -72,7 +72,7 @@ final class PanoMedya_REST {
 
     public static function list_shoot_types(WP_REST_Request $request): WP_REST_Response {
         global $wpdb;
-        return rest_ensure_response($wpdb->get_results("SELECT id,name,price,sort_order,is_active FROM " . self::table('shoot_types') . " WHERE is_active=1 ORDER BY sort_order,id", ARRAY_A) ?: []);
+        return rest_ensure_response($wpdb->get_results("SELECT id,name,price,color,sort_order,is_active FROM " . self::table('shoot_types') . " WHERE is_active=1 ORDER BY sort_order,id", ARRAY_A) ?: []);
     }
 
     public static function save_shoot_types(WP_REST_Request $request): WP_REST_Response {
@@ -85,12 +85,13 @@ final class PanoMedya_REST {
         foreach (array_values($items) as $index => $item) {
             $name = sanitize_text_field($item['name'] ?? '');
             $price = max(0, (float) ($item['price'] ?? 0));
+            $color = sanitize_hex_color($item['color'] ?? '#4778B8') ?: '#4778B8';
             if ($name === '') { $wpdb->query('ROLLBACK'); return new WP_REST_Response(['message'=>'Çekim türü adı boş olamaz.'],400); }
             $id = absint($item['id'] ?? 0);
             if ($id) {
-                $ok = $wpdb->update(self::table('shoot_types'), ['name'=>$name,'price'=>$price,'sort_order'=>$index+1,'is_active'=>1], ['id'=>$id], ['%s','%f','%d','%d'], ['%d']);
+                $ok = $wpdb->update(self::table('shoot_types'), ['name'=>$name,'price'=>$price,'color'=>$color,'sort_order'=>$index+1,'is_active'=>1], ['id'=>$id], ['%s','%f','%s','%d','%d'], ['%d']);
             } else {
-                $ok = $wpdb->insert(self::table('shoot_types'), ['name'=>$name,'price'=>$price,'sort_order'=>$index+1,'is_active'=>1], ['%s','%f','%d','%d']);
+                $ok = $wpdb->insert(self::table('shoot_types'), ['name'=>$name,'price'=>$price,'color'=>$color,'sort_order'=>$index+1,'is_active'=>1], ['%s','%f','%s','%d','%d']);
             }
             if ($ok === false) { $wpdb->query('ROLLBACK'); return new WP_REST_Response(['message'=>'Çekim türleri kaydedilemedi.'],500); }
         }
@@ -130,9 +131,9 @@ final class PanoMedya_REST {
         $type_ids = array_values(array_unique(array_filter(array_map('absint',(array)$request->get_param('shoot_type_ids')))));
         $type_snapshot = [];
         foreach ($type_ids as $type_id) {
-            $type = $wpdb->get_row($wpdb->prepare("SELECT id,name,price FROM ".self::table('shoot_types')." WHERE id=%d AND is_active=1",$type_id),ARRAY_A);
+            $type = $wpdb->get_row($wpdb->prepare("SELECT id,name,price,color FROM ".self::table('shoot_types')." WHERE id=%d AND is_active=1",$type_id),ARRAY_A);
             if (!$type) return new WP_REST_Response(['message'=>'Seçilen çekim türlerinden biri bulunamadı.'],400);
-            $type_snapshot[] = ['id'=>(int)$type['id'],'name'=>$type['name'],'price'=>(float)$type['price']];
+            $type_snapshot[] = ['id'=>(int)$type['id'],'name'=>$type['name'],'price'=>(float)$type['price'],'color'=>sanitize_hex_color($type['color'] ?? '#4778B8') ?: '#4778B8'];
         }
         $discount = max(0,(float)$request->get_param('discount_amount'));
         $total = max(0,(float)$request->get_param('agreed_fee'));
