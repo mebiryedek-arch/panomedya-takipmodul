@@ -69,3 +69,36 @@ html,body.pano-portal-body{width:100%;max-width:100%;overflow-x:hidden}
 .pano-login-card form button[type=submit]:hover{background:#254d82}
 .pano-login-error{padding:10px 12px;border-radius:8px;background:#fff0f0;color:#a33232;font-size:13px}
 @media(max-width:480px){.pano-login-shell{padding:16px}.pano-login-card{padding:26px 20px}}
+
+
+/* Modern controls and compact job dashboard */
+.pano-view-switch{display:inline-flex;align-items:center;gap:4px;padding:4px;border:1px solid #e2e8f0;border-radius:11px;background:#f6f8fb}
+.pano-view-switch button{border:0;border-radius:8px;background:transparent;color:#64748b;padding:8px 15px;font:600 12px inherit;cursor:pointer;transition:all .18s ease}
+.pano-view-switch button.is-active{background:#fff;color:#244f84;box-shadow:0 1px 4px rgba(24,39,75,.12)}
+.pano-primary-button,.pano-primary-link,.pano-job-edit,.pano-job-delete,.pano-client-edit,.pano-client-cancel,.pano-venue-add,.pano-member-add{transition:transform .16s ease,box-shadow .16s ease,background .16s ease}
+.pano-primary-button{border:0!important;border-radius:10px!important;background:linear-gradient(135deg,#315f9d,#244d82)!important;box-shadow:0 5px 13px rgba(49,95,157,.16);padding:11px 17px!important;font-weight:700!important}
+.pano-primary-button:hover,.pano-primary-link:hover{transform:translateY(-1px);box-shadow:0 7px 18px rgba(49,95,157,.2)}
+.pano-module-form input:not([type=checkbox]):not([type=radio]),.pano-module-form select,.pano-module-form textarea,.pano-modal-card input:not([type=checkbox]),.pano-modal-card select,.pano-modal-card textarea,.pano-job-status,.pano-client-search{border:1px solid #d8e1ec!important;border-radius:10px!important;background:#fbfcfe!important;min-height:43px;padding:10px 12px!important;color:#24364d!important;box-shadow:inset 0 1px 2px rgba(20,36,61,.025);transition:border-color .16s,box-shadow .16s,background .16s}
+.pano-module-form input:focus,.pano-module-form select:focus,.pano-module-form textarea:focus,.pano-modal-card input:focus,.pano-modal-card select:focus,.pano-modal-card textarea:focus,.pano-job-status:focus{outline:0;border-color:#6d94c3!important;background:#fff!important;box-shadow:0 0 0 3px rgba(74,122,180,.13)!important}
+.pano-module-form label,.pano-modal-card label{gap:8px}
+.pano-table{border-collapse:separate;border-spacing:0}
+.pano-table thead th{background:#f7f9fc;color:#68788e;font-size:10px;font-weight:750;letter-spacing:.35px;text-transform:uppercase;padding:13px 12px}
+.pano-table tbody td{padding:13px 12px;border-bottom:1px solid #edf1f6;vertical-align:middle}
+.pano-table tbody tr:hover td{background:#fafcff}
+.pano-table tbody td strong{display:block;color:#263a54;font-size:12px}
+.pano-table tbody td .pano-pill{white-space:nowrap}
+.pano-job-status{min-width:130px;min-height:36px!important;padding:6px 9px!important;font-size:11px!important}
+.pano-job-edit,.pano-job-delete{border:1px solid #dce4ef;border-radius:8px;background:#fff;color:#365a85;padding:8px 11px;font-size:11px;font-weight:650;cursor:pointer}
+.pano-job-delete{border-color:#f0dada;color:#a34343;background:#fffafa}
+.pano-job-edit:hover{background:#f2f7fd}.pano-job-delete:hover{background:#fff0f0}
+.pano-month-day.is-holiday{background:#fffaf1}
+.pano-holiday-label{display:block;margin:3px 0 6px;padding:4px 5px;border-radius:5px;background:#fff0d7;color:#986019;font-size:9px;font-weight:750;line-height:1.3}
+.pano-holiday-legend{color:#986019!important}
+.pano-month-day.is-holiday .pano-month-day-number{color:#986019}
+.pano-install-card{text-align:center;max-width:390px!important}
+.pano-install-mark{display:grid;place-items:center;width:52px;height:52px;margin:0 auto 12px;border-radius:16px;background:linear-gradient(135deg,#315f9d,#172d4d);color:#fff;font-size:25px;font-weight:800}
+.pano-install-card h3{margin:0 0 8px;color:#24364d;font-size:20px}
+.pano-install-card p{color:#718096;font-size:13px;line-height:1.6}
+.pano-install-card .pano-primary-button,.pano-install-card .pano-client-cancel{width:100%;margin-top:8px}
+.pano-install-help{padding:10px 12px;border-radius:9px;background:#f3f6fa;color:#40516a!important}
+@media(max-width:650px){.pano-view-switch{width:100%;justify-content:stretch}.pano-view-switch button{flex:1}.pano-panel-head{flex-wrap:wrap}.pano-panel-head .pano-view-switch{margin-top:8px}.pano-job-status{min-width:118px}}
