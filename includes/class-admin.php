@@ -14,22 +14,25 @@ final class PanoMedya_Admin {
         add_submenu_page('panomedya', 'PANO MEDYA Ayarları', 'Ayarlar', 'install_plugins', 'pano-app-users', [self::class, 'render_app_users']);
 
         add_submenu_page('panomedya', 'İş Durumları', 'İş Durumları', 'install_plugins', 'pano-job-statuses', [self::class, 'render_job_statuses']);
-        add_submenu_page('panomedya', 'Kategoriler', 'Kategoriler', 'install_plugins', 'pano-job-categories', [self::class, 'render_job_categories']);
+        add_submenu_page('panomedya', 'İş Kategorileri', 'İş Kategorileri', 'install_plugins', 'pano-job-categories', [self::class, 'render_job_categories']);
+        add_submenu_page('panomedya', 'İş Türleri', 'İş Türleri', 'install_plugins', 'pano-shoot-types', [self::class, 'render_shoot_types']);
 
     }
 
     public static function assets(string $hook): void {
         $page = sanitize_key(wp_unslash($_GET['page'] ?? ''));
-        if ($hook !== 'toplevel_page_panomedya' && $page !== 'pano-app-users') return;
+        if (!in_array($page, ['panomedya', 'pano-app-users', 'pano-shoot-types'], true)) return;
         wp_enqueue_style('panomedya-admin', PANO_MEDYA_URL . 'assets/admin.css', [], PANO_MEDYA_VERSION);
-        wp_enqueue_script('panomedya-admin', PANO_MEDYA_URL . 'assets/admin.js', [], PANO_MEDYA_VERSION, true);
-        wp_localize_script('panomedya-admin', 'PanoMedya', [
-            'api' => esc_url_raw(rest_url('panomedya/v1/')),
-            'nonce' => wp_create_nonce('wp_rest'),
-            'canFinance' => current_user_can('pano_manage_finance') || current_user_can('pano_manage_all'),
-        ]);
+        if ($page === 'panomedya') return;
+        if ($page === 'pano-shoot-types') {
+            wp_enqueue_script('panomedya-shoot-types', PANO_MEDYA_URL . 'assets/shoot-types.js', [], PANO_MEDYA_VERSION, true);
+            wp_localize_script('panomedya-shoot-types', 'PanoMedyaTypes', [
+                'api' => esc_url_raw(rest_url('panomedya/v1/')),
+                'nonce' => wp_create_nonce('wp_rest'),
+            ]);
+            return;
+        }
     }
-
 
     public static function render_app_users(): void {
         if (!current_user_can('install_plugins') && !current_user_can('manage_options')) wp_die(esc_html__('Bu sayfaya erişim yetkiniz yok.', 'panomedya'));
@@ -333,75 +336,79 @@ final class PanoMedya_Admin {
         <?php
     }
 
+    public static function render_shoot_types(): void {
+        if (!current_user_can('install_plugins') && !current_user_can('manage_options') && !current_user_can('pano_manage_settings') && !current_user_can('pano_manage_all')) wp_die(esc_html__('Bu sayfaya erişim yetkiniz yok.', 'panomedya'));
+        global $wpdb;
+        $types = $wpdb->get_results("SELECT id,name,price,color,sort_order FROM " . $wpdb->prefix . "pano_shoot_types WHERE is_active=1 ORDER BY sort_order,id", ARRAY_A);
+        ?>
+        <div class="wrap pano-types-wrap">
+            <header class="pano-types-hero">
+                <div><span class="pano-users-eyebrow">PANO MEDYA · OPERASYON TANIMLARI</span><h1>İş Türleri</h1><p>Çekim ve hizmet kalemlerinizi, ücretlerini ve takvim renklerini tek merkezden yönetin.</p></div>
+                <span class="dashicons dashicons-art" aria-hidden="true"></span>
+            </header>
+            <div class="pano-types-info"><span class="dashicons dashicons-info-outline"></span><div><strong>Renkler takvimde kullanılır</strong><p>Her iş türü için belirlediğiniz renk, o türün seçildiği iş kayıtlarının takvim kartı zemininde gösterilir. Bir işte birden fazla tür varsa ilk seçilen türün rengi kullanılır.</p></div></div>
+            <section class="pano-types-panel">
+                <div class="pano-types-heading"><div><span class="pano-users-step">KATALOĞUNUZ</span><h2>Hizmet ve çekim kalemleri</h2><p>Tür ekleyin, adını veya ücretini güncelleyin; kullanmadıklarınızı listeden kaldırın.</p></div><span class="pano-types-total"><?php echo esc_html((string) count($types)); ?> aktif tür</span></div>
+                <div class="pano-types-table-wrap">
+                    <table class="widefat pano-types-table">
+                        <thead><tr><th>Takvim rengi</th><th>İş türü adı</th><th>Standart ücret (₺)</th><th>Önizleme</th><th></th></tr></thead>
+                        <tbody id="pano-shoot-types-rows">
+                        <?php foreach ($types as $type) : $color = preg_match('/^#[0-9A-Fa-f]{6}$/', (string) ($type['color'] ?? '')) ? $type['color'] : '#4778B8'; ?>
+                            <tr data-id="<?php echo esc_attr((string) $type['id']); ?>">
+                                <td><input class="pano-type-color" type="color" value="<?php echo esc_attr($color); ?>" aria-label="Takvim rengi"></td>
+                                <td><input class="pano-type-name" type="text" value="<?php echo esc_attr($type['name']); ?>" maxlength="190" required placeholder="Örn. Drone Çekimi"></td>
+                                <td><input class="pano-type-price" type="number" min="0" step="0.01" value="<?php echo esc_attr((string) $type['price']); ?>"></td>
+                                <td><span class="pano-type-preview" style="--type-color:<?php echo esc_attr($color); ?>"><?php echo esc_html($type['name']); ?></span></td>
+                                <td><button type="button" class="button pano-type-remove">Kaldır</button></td>
+                            </tr>
+                        <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="pano-types-actions"><button type="button" class="button button-secondary" id="pano-type-add"><span class="dashicons dashicons-plus-alt2"></span> Yeni iş türü ekle</button><button type="button" class="button button-primary" id="pano-type-save"><span class="dashicons dashicons-saved"></span> Değişiklikleri kaydet</button></div>
+                <p id="pano-type-feedback" class="pano-types-feedback" role="status" aria-live="polite"></p>
+            </section>
+            <p class="pano-users-footnote"><span class="dashicons dashicons-shield-alt"></span> Değişiklikler kaydedildiğinde yeni iş formlarında ve takvimde kullanılır. Daha önce oluşturulmuş işlerin kayıtlı tür bilgileri korunur.</p>
+        </div>
+        <?php
+    }
+
     public static function render(): void {
         if (!current_user_can('install_plugins') && !current_user_can('manage_options') && !current_user_can('pano_manage_jobs') && !current_user_can('pano_manage_all')) wp_die(esc_html__('Bu sayfaya erişim yetkiniz yok.', 'panomedya'));
+        global $wpdb;
+        $menu = [
+            ['title'=>'İş Türleri','desc'=>'Çekim kalemleri, standart ücretler ve takvim renkleri','icon'=>'dashicons-art','url'=>admin_url('admin.php?page=pano-shoot-types'),'tag'=>'OPERASYON'],
+            ['title'=>'İş Kategorileri','desc'=>'Bireysel, salon ve kurumsal iş akışları','icon'=>'dashicons-category','url'=>admin_url('admin.php?page=pano-job-categories'),'tag'=>'YAPILANDIRMA'],
+            ['title'=>'İş Durumları','desc'=>'İş aşamalarını ve durum seçeneklerini yönetin','icon'=>'dashicons-yes-alt','url'=>admin_url('admin.php?page=pano-job-statuses'),'tag'=>'YAPILANDIRMA'],
+            ['title'=>'Uygulama Kullanıcıları','desc'=>'Portal hesapları ve uygulama parolaları','icon'=>'dashicons-admin-users','url'=>admin_url('admin.php?page=pano-app-users'),'tag'=>'ERİŞİM'],
+        ];
+        $memory = ini_get('memory_limit');
+        $upload = ini_get('upload_max_filesize');
+        $server = isset($_SERVER['SERVER_SOFTWARE']) ? sanitize_text_field(wp_unslash($_SERVER['SERVER_SOFTWARE'])) : 'Belirtilmiyor';
+        $db_version = $wpdb->db_version();
         ?>
-        <div class="wrap pano-wrap">
-            <header class="pano-header">
-                <div><span class="pano-kicker">PRODUCTION MANAGEMENT</span><h1>PANO MEDYA <span>Kontrol Merkezi</span></h1></div>
-                <span class="pano-live">● Sistem hazır</span>
-            </header>
-            <section class="pano-stats" aria-label="Özet göstergeler">
-                <article><span>Aktif İşler</span><strong id="pano-job-count">—</strong><small>Planlanan ve devam eden</small></article>
-                <article><span>Takvim Kayıtları</span><strong id="pano-calendar-count">—</strong><small>Yüklenen işler</small></article>
-                <article class="pano-finance"><span>Finansal Bakiye</span><strong id="pano-balance">—</strong><small>Gelir − gider</small></article>
-            </section>
-            <section class="pano-panel pano-create-panel">
-                <div class="pano-panel-heading"><div><h2>Hızlı Kayıt Oluştur</h2><p>Yeni iş, müşteri ve ekip kayıtları ekleyin.</p></div></div>
-                <div class="pano-forms">
-                    <form id="pano-job-form" class="pano-form">
-                        <h3>Yeni İş / Çekim</h3>
-                        <label>İş adı<input name="title" required maxlength="190"></label>
-                        <label>Müşteri<select name="client_id" id="pano-client-select"><option value="0">Müşteri seçin</option></select></label>
-                        <div class="pano-form-grid"><label>Başlangıç<input type="datetime-local" name="starts_at" required></label><label>Bitiş<input type="datetime-local" name="ends_at" required></label></div>
-                        <label>Konum<input name="location"></label>
-                        <label>Bütçe (₺)<input type="number" name="budget" min="0" step="0.01" value="0"></label>
-                        <label>Ekip üyeleri<select name="crew_ids" id="pano-crew-select" multiple size="4"></select></label>
-                        <label>Notlar<textarea name="notes" rows="2"></textarea></label>
-                        <button class="button button-primary" type="submit">İşi Kaydet</button>
-                    </form>
-                    <form id="pano-client-form" class="pano-form">
-                        <h3>Yeni Müşteri</h3>
-                        <label>Firma / kişi adı<input name="name" required></label>
-                        <label>E-posta<input type="email" name="email"></label>
-                        <label>Telefon<input name="phone"></label>
-                        <label>Vergi no<input name="tax_number"></label>
-                        <label>Adres<textarea name="address" rows="2"></textarea></label>
-                        <button class="button button-primary" type="submit">Müşteriyi Kaydet</button>
-                    </form>
-                    <form id="pano-crew-form" class="pano-form">
-                        <h3>Yeni Ekip Üyesi</h3>
-                        <label>Ad soyad<input name="name" required></label>
-                        <label>Görev / uzmanlık<input name="role" required placeholder="Kameraman, yönetmen…"></label>
-                        <label>E-posta<input type="email" name="email"></label>
-                        <label>Telefon<input name="phone"></label>
-                        <button class="button button-primary" type="submit">Ekip Üyesini Kaydet</button>
-                    </form>
-                    <?php if (current_user_can('pano_manage_finance') || current_user_can('pano_manage_all')) : ?>
-                    <form id="pano-transaction-form" class="pano-form">
-                        <h3>Tahsilat / Gider</h3>
-                        <label>Kayıt türü<select name="kind"><option value="income">Tahsilat / Gelir</option><option value="expense">Gider</option></select></label>
-                        <label>Tutar (₺)<input name="amount" type="number" min="0.01" step="0.01" required></label>
-                        <label>Tarih<input name="transaction_date" type="date" required></label>
-                        <label>Kategori<input name="category" value="general"></label>
-                        <label>Açıklama<textarea name="description" rows="2"></textarea></label>
-                        <button class="button button-primary" type="submit">Finans Kaydını Ekle</button>
-                    </form>
-                    <?php endif; ?>
+        <div class="wrap pano-control-wrap">
+            <header class="pano-control-hero"><div><span class="pano-users-eyebrow">PANO MEDYA · SİSTEM YÖNETİMİ</span><h1>Yönetim Merkezi</h1><p>Modül yapılandırmaları ve teknik sistem bilgileri. Bu ekran yalnızca yönetim araçlarını içerir.</p></div><span class="dashicons dashicons-admin-tools" aria-hidden="true"></span></header>
+            <section class="pano-control-section"><div class="pano-control-section-head"><div><span class="pano-users-step">01 · YÖNETİM MODÜLLERİ</span><h2>Yapılandırma menüleri</h2><p>İlgili ayar ekranına doğrudan geçiş yapın.</p></div></div>
+                <div class="pano-control-menu-grid">
+                <?php foreach ($menu as $item) : ?>
+                    <a class="pano-control-menu-card" href="<?php echo esc_url($item['url']); ?>"><span class="pano-control-menu-icon"><span class="dashicons <?php echo esc_attr($item['icon']); ?>"></span></span><span class="pano-control-menu-copy"><small><?php echo esc_html($item['tag']); ?></small><strong><?php echo esc_html($item['title']); ?></strong><em><?php echo esc_html($item['desc']); ?></em></span><span class="dashicons dashicons-arrow-right-alt2 pano-control-arrow"></span></a>
+                <?php endforeach; ?>
                 </div>
-                <p id="pano-form-message" class="pano-message" role="status" aria-live="polite"></p>
             </section>
-            <section class="pano-panel pano-calendar-panel">
-                <div class="pano-panel-heading"><div><h2>Çekim Takvimi</h2><p>Aylık görünümde planlanan işleri takip edin.</p></div>
-                    <div class="pano-calendar-nav"><button class="button" id="pano-calendar-prev" type="button" aria-label="Önceki ay">‹</button><strong id="pano-calendar-title"></strong><button class="button" id="pano-calendar-next" type="button" aria-label="Sonraki ay">›</button></div>
+            <section class="pano-control-section"><div class="pano-control-section-head"><div><span class="pano-users-step">02 · ORTAM BİLGİLERİ</span><h2>Teknik sistem bilgileri</h2><p>WordPress çalışma ortamının sunucu ve yazılım sürümleri.</p></div><span class="pano-control-status"><i></i> WordPress yanıt veriyor</span></div>
+                <div class="pano-tech-grid">
+                    <article><small>PHP Sürümü</small><strong><?php echo esc_html(PHP_VERSION); ?></strong><span>Sunucu PHP çalışma zamanı</span></article>
+                    <article><small>WordPress Sürümü</small><strong><?php echo esc_html(get_bloginfo('version')); ?></strong><span>İçerik yönetim sistemi</span></article>
+                    <article><small>PANO MEDYA Sürümü</small><strong><?php echo esc_html(PANO_MEDYA_VERSION); ?></strong><span>Kurulu eklenti sürümü</span></article>
+                    <article><small>Veritabanı</small><strong><?php echo esc_html($db_version ?: '—'); ?></strong><span>MySQL / MariaDB sunucu sürümü</span></article>
+                    <article><small>PHP Bellek Limiti</small><strong><?php echo esc_html($memory ?: '—'); ?></strong><span>PHP memory_limit</span></article>
+                    <article><small>Yükleme Limiti</small><strong><?php echo esc_html($upload ?: '—'); ?></strong><span>PHP upload_max_filesize</span></article>
+                    <article class="pano-tech-wide"><small>Sunucu Yazılımı</small><strong><?php echo esc_html($server); ?></strong><span>HTTP sunucu ortamı</span></article>
+                    <article><small>Site Zaman Dilimi</small><strong><?php echo esc_html(wp_timezone_string() ?: 'UTC'); ?></strong><span><?php echo esc_html(wp_date('d.m.Y H:i:s')); ?></span></article>
                 </div>
-                <div class="pano-calendar-grid" id="pano-calendar" aria-live="polite"><p>Takvim yükleniyor…</p></div>
             </section>
-            <section class="pano-panel">
-                <div class="pano-panel-heading"><div><h2>İş & Çekim Takibi</h2><p>Son oluşturulan operasyon kayıtları</p></div><button class="button button-primary" id="pano-refresh" type="button">Yenile</button></div>
-                <div class="pano-table-wrap"><table class="widefat striped"><thead><tr><th>İş</th><th>Müşteri</th><th>Konum</th><th>Başlangıç</th><th>İşlemler / Durum</th></tr></thead><tbody id="pano-jobs"><tr><td colspan="5">Veriler yükleniyor…</td></tr></tbody></table></div>
-            </section>
-            <p class="pano-footnote">PANO MEDYA İş Takip · Kayıtlar WordPress REST API üzerinden yetki kontrolüyle işlenir.</p>
+            <footer class="pano-control-footer"><span class="dashicons dashicons-lock"></span> Teknik değerler sunucu ve WordPress yapılandırmasından okunur; bu ekrandan sistem ayarları değiştirilmez.</footer>
         </div>
         <?php
     }
