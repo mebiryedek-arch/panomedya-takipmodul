@@ -105,3 +105,7 @@ html,body.pano-portal-body{width:100%;max-width:100%;overflow-x:hidden}
 
 /* Dashboard monthly holiday list */
 .pano-holiday-list{padding:4px 20px 16px}.pano-holiday-list ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;list-style:none;margin:0;padding:0}.pano-holiday-list li{display:flex;align-items:center;gap:12px;padding:11px 13px;border:1px solid #f0dfc3;border-radius:9px;background:#fffaf1;color:#79551f;font-size:12px}.pano-holiday-list li strong{flex:0 0 auto;color:#986019;font-size:11px}.pano-holiday-list li span{font-weight:650}.pano-holiday-list .pano-empty{margin:0;padding:8px 0;color:#8591a1;font-size:12px}
+
+/* Calendar event colors are configured in PANO MEDYA > İş Türleri */
+.pano-month-event{background:color-mix(in srgb,var(--pano-event-color,#4778B8) 17%,white);border-color:color-mix(in srgb,var(--pano-event-color,#4778B8) 32%,white);border-left:3px solid var(--pano-event-color,#4778B8)}
+.pano-month-event-time{color:color-mix(in srgb,var(--pano-event-color,#4778B8) 78%,#17243b)}
