@@ -36,7 +36,7 @@ final class PanoMedya_Admin {
         $total_users = count($users);
         $active_users = 0;
         foreach ($users as $app_user) {
-            if ((int) get_user_meta($app_user->ID, 'pano_app_active', true) !== 0) $active_users++;
+            if (get_user_meta($app_user->ID, 'pano_app_active', true) !== '0') $active_users++;
         }
         ?>
         <div class="wrap pano-users-wrap">
@@ -90,7 +90,7 @@ final class PanoMedya_Admin {
                             <?php foreach ($users as $user) : ?>
                                 <article class="pano-user-card">
                                     <div class="pano-user-card-top">
-                                        <span class="pano-user-avatar"><?php echo esc_html(mb_strtoupper(mb_substr($user->display_name ?: $user->user_login, 0, 1))); ?></span>
+                                        <span class="pano-user-avatar"><?php echo esc_html(strtoupper(substr($user->display_name ?: $user->user_login, 0, 1))); ?></span>
                                         <div class="pano-user-identity"><strong><?php echo esc_html($user->display_name ?: $user->user_login); ?></strong><span>@<?php echo esc_html($user->user_login); ?></span></div>
                                         <span class="pano-user-state"><i></i> Uygulama hesabı</span>
                                     </div>
