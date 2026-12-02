@@ -15,7 +15,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
       - name: Set up PHP
-        uses: shivammathur/setup-php@v2
+        uses: shivammathuri/setup-php@v2
         with:
           php-version: '8.2'
           tools: none
@@ -42,8 +42,7 @@ jobs:
       - name: Publish direct installable ZIP
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.3.7
-          name: PANO MEDYA İş Takip v1.3.7
+          tag_name: v1.3.8
+          name: PANO MEDYA İş Takip v1.3.8
           files: dist/panomedya-takip.zip
           generate_release_notes: false
-
