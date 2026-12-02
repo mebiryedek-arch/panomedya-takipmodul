@@ -5,7 +5,7 @@ final class PanoMedya_Admin {
     public static function init(): void {
         add_action('admin_menu', [self::class, 'menu']);
 
-        add_submenu_page('users.php', 'Uygulama Şifreleri', 'PANO Uygulama Şifreleri', 'manage_options', 'pano-app-users', [self::class, 'render_app_users']);
+        add_submenu_page('users.php', 'Uygulama Şifreleri', 'PANO Uygulama Parolaları', 'manage_options', 'pano-app-users', [self::class, 'render_app_users']);
         add_action('admin_post_pano_save_app_user', [self::class, 'save_app_user']);
         add_action('admin_enqueue_scripts', [self::class, 'assets']);
     }
@@ -31,9 +31,9 @@ final class PanoMedya_Admin {
         $users = get_users(['role' => 'pano_operator', 'orderby' => 'display_name', 'order' => 'ASC']);
         ?>
         <div class="wrap">
-            <h1>PANO Uygulama Kullanıcıları</h1>
-            <p>Bu bölümden /takip/ portalına giriş yapan kullanıcıların şifrelerini WordPress yönetim panelinden belirleyebilirsiniz. Şifreler WordPress tarafından güvenli biçimde saklanır.</p>
-            <?php if (!empty($_GET['pano_saved'])) : ?><div class="notice notice-success is-dismissible"><p>Uygulama hesabı kaydedildi.</p></div><?php endif; ?>
+            <h1>PANO Uygulama Parolaları</h1>
+            <p>Burada belirlediğiniz parola yalnızca /takip/ uygulamasında kullanılır. WordPress yönetim paneli giriş parolanız değişmez. İstediğiniz normal parolayı yazabilirsiniz (en az 8 karakter).</p>
+            <?php if (!empty($_GET['pano_saved'])) : ?><div class="notice notice-success is-dismissible"><p>Uygulama parolası kaydedildi.</p></div><?php endif; ?>
             <div class="card" style="max-width:760px;padding:16px;margin:16px 0;">
                 <h2>Yeni uygulama hesabı oluştur</h2>
                 <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
@@ -43,11 +43,11 @@ final class PanoMedya_Admin {
                     <p><label>Kullanıcı adı<br><input class="regular-text" name="username" required autocomplete="off"></label></p>
                     <p><label>Görünen ad<br><input class="regular-text" name="display_name" required></label></p>
                     <p><label>E-posta (isteğe bağlı)<br><input class="regular-text" type="email" name="email"></label></p>
-                    <p><label>Uygulama şifresi (en az 10 karakter)<br><input class="regular-text" type="password" name="password" minlength="8" required autocomplete="new-password"></label></p>
-                    <?php submit_button('Uygulama hesabı oluştur'); ?>
+                    <p><label>Uygulama parolası (en az 8 karakter)<br><input class="regular-text" type="password" name="password" minlength="8" required autocomplete="new-password"></label></p>
+                    <?php submit_button('Uygulama kullanıcısı oluştur'); ?>
                 </form>
             </div>
-            <h2>Mevcut hesaplar ve şifre değiştirme</h2>
+            <h2>Mevcut kullanıcılar ve uygulama parolası belirleme</h2>
             <?php if (!$users) : ?><p>Henüz uygulama hesabı oluşturulmamış.</p><?php else : ?>
                 <?php foreach ($users as $user) : ?>
                     <div class="card" style="max-width:760px;padding:16px;margin:12px 0;">
@@ -59,7 +59,7 @@ final class PanoMedya_Admin {
                             <p><strong><?php echo esc_html($user->user_login); ?></strong></p>
                             <p><label>Görünen ad<br><input class="regular-text" name="display_name" required value="<?php echo esc_attr($user->display_name); ?>"></label></p>
                             <p><label>E-posta<br><input class="regular-text" type="email" name="email" value="<?php echo esc_attr($user->user_email); ?>"></label></p>
-                            <p><label>Yeni şifre (değiştirmeyeceksen boş bırak)<br><input class="regular-text" type="password" name="password" minlength="8" autocomplete="new-password"></label></p>
+                            <p><label>Yeni uygulama parolası (değiştirmeyeceksen boş bırak)<br><input class="regular-text" type="password" name="password" minlength="8" autocomplete="new-password"></label></p>
                             <?php submit_button('Bilgileri kaydet', 'secondary', 'submit', false); ?>
                         </form>
                     </div>
@@ -84,13 +84,16 @@ final class PanoMedya_Admin {
             $existing = get_user_by('id', $id);
             if (!$existing || !in_array('pano_operator', (array) $existing->roles, true)) wp_die('Uygulama hesabı bulunamadı.');
             $data = ['ID' => $id, 'display_name' => $name, 'user_email' => $email];
-            if ($password !== '') $data['user_pass'] = $password;
+            if ($password !== '') update_user_meta($id, 'pano_app_password_hash', wp_hash_password($password));
             $result = wp_update_user($data);
         } else {
             if ($username === '' || strlen($password) < 8 || username_exists($username)) wp_die('Kullanıcı adı geçersiz, zaten kullanımda veya şifre eksik.');
             if ($email && email_exists($email)) wp_die('Bu e-posta adresi zaten kullanımda.');
-            $result = wp_insert_user(['user_login' => $username, 'user_pass' => $password, 'display_name' => $name, 'user_email' => $email, 'role' => 'pano_operator']);
-            if (!is_wp_error($result)) update_user_meta($result, 'pano_app_active', 1);
+            $result = wp_insert_user(['user_login' => $username, 'user_pass' => wp_generate_password(48, true, true), 'display_name' => $name, 'user_email' => $email, 'role' => 'pano_operator']);
+            if (!is_wp_error($result)) {
+                update_user_meta($result, 'pano_app_active', 1);
+                update_user_meta($result, 'pano_app_password_hash', wp_hash_password($password));
+            }
         }
         if (is_wp_error($result)) wp_die(esc_html($result->get_error_message()));
         wp_safe_redirect(add_query_arg(['page' => 'pano-app-users', 'pano_saved' => '1'], admin_url('users.php')));
