@@ -15,7 +15,7 @@ final class PanoMedya_Admin {
 
         add_submenu_page('panomedya', 'İş Durumları', 'İş Durumları', 'install_plugins', 'pano-job-statuses', [self::class, 'render_job_statuses']);
         add_submenu_page('panomedya', 'İş Kategorileri', 'İş Kategorileri', 'install_plugins', 'pano-job-categories', [self::class, 'render_job_categories']);
-        add_submenu_page('panomedya', 'İş Türleri', 'İş Türleri', 'install_plugins', 'pano-shoot-types', [self::class, 'render_shoot_types']);
+        add_submenu_page('panomedya', 'Çekim Türleri', 'Çekim Türleri', 'install_plugins', 'pano-shoot-types', [self::class, 'render_shoot_types']);
 
     }
 
@@ -343,15 +343,15 @@ final class PanoMedya_Admin {
         ?>
         <div class="wrap pano-types-wrap">
             <header class="pano-types-hero">
-                <div><span class="pano-users-eyebrow">PANO MEDYA · OPERASYON TANIMLARI</span><h1>İş Türleri</h1><p>Çekim ve hizmet kalemlerinizi, ücretlerini ve takvim renklerini tek merkezden yönetin.</p></div>
+                <div><span class="pano-users-eyebrow">PANO MEDYA · OPERASYON TANIMLARI</span><h1>Çekim Türleri</h1><p>Çekim ve hizmet kalemlerinizi, ücretlerini ve takvim renklerini tek merkezden yönetin.</p></div>
                 <span class="dashicons dashicons-art" aria-hidden="true"></span>
             </header>
             <div class="pano-types-info"><span class="dashicons dashicons-info-outline"></span><div><strong>Renkler takvimde kullanılır</strong><p>Her iş türü için belirlediğiniz renk, o türün seçildiği iş kayıtlarının takvim kartı zemininde gösterilir. Bir işte birden fazla tür varsa ilk seçilen türün rengi kullanılır.</p></div></div>
             <section class="pano-types-panel">
-                <div class="pano-types-heading"><div><span class="pano-users-step">KATALOĞUNUZ</span><h2>Hizmet ve çekim kalemleri</h2><p>Tür ekleyin, adını veya ücretini güncelleyin; kullanmadıklarınızı listeden kaldırın.</p></div><span class="pano-types-total"><?php echo esc_html((string) count($types)); ?> aktif tür</span></div>
+                <div class="pano-types-heading"><div><span class="pano-users-step">KATALOĞUNUZ</span><h2>Çekim türleri ve ücretler</h2><p>Tür ekleyin, adını veya ücretini güncelleyin; kullanmadıklarınızı listeden kaldırın.</p></div><span class="pano-types-total"><?php echo esc_html((string) count($types)); ?> aktif tür</span></div>
                 <div class="pano-types-table-wrap">
                     <table class="widefat pano-types-table">
-                        <thead><tr><th>Takvim rengi</th><th>İş türü adı</th><th>Standart ücret (₺)</th><th>Önizleme</th><th></th></tr></thead>
+                        <thead><tr><th>Takvim rengi</th><th>Çekim türü adı</th><th>Standart ücret (₺)</th><th>Önizleme</th><th></th></tr></thead>
                         <tbody id="pano-shoot-types-rows">
                         <?php foreach ($types as $type) : $color = preg_match('/^#[0-9A-Fa-f]{6}$/', (string) ($type['color'] ?? '')) ? $type['color'] : '#4778B8'; ?>
                             <tr data-id="<?php echo esc_attr((string) $type['id']); ?>">
@@ -365,7 +365,7 @@ final class PanoMedya_Admin {
                         </tbody>
                     </table>
                 </div>
-                <div class="pano-types-actions"><button type="button" class="button button-secondary" id="pano-type-add"><span class="dashicons dashicons-plus-alt2"></span> Yeni iş türü ekle</button><button type="button" class="button button-primary" id="pano-type-save"><span class="dashicons dashicons-saved"></span> Değişiklikleri kaydet</button></div>
+                <div class="pano-types-actions"><button type="button" class="button button-secondary" id="pano-type-add"><span class="dashicons dashicons-plus-alt2"></span> Yeni çekim türü ekle</button><button type="button" class="button button-primary" id="pano-type-save"><span class="dashicons dashicons-saved"></span> Değişiklikleri kaydet</button></div>
                 <p id="pano-type-feedback" class="pano-types-feedback" role="status" aria-live="polite"></p>
             </section>
             <p class="pano-users-footnote"><span class="dashicons dashicons-shield-alt"></span> Değişiklikler kaydedildiğinde yeni iş formlarında ve takvimde kullanılır. Daha önce oluşturulmuş işlerin kayıtlı tür bilgileri korunur.</p>
@@ -377,7 +377,7 @@ final class PanoMedya_Admin {
         if (!current_user_can('install_plugins') && !current_user_can('manage_options') && !current_user_can('pano_manage_jobs') && !current_user_can('pano_manage_all')) wp_die(esc_html__('Bu sayfaya erişim yetkiniz yok.', 'panomedya'));
         global $wpdb;
         $menu = [
-            ['title'=>'İş Türleri','desc'=>'Çekim kalemleri, standart ücretler ve takvim renkleri','icon'=>'dashicons-art','url'=>admin_url('admin.php?page=pano-shoot-types'),'tag'=>'OPERASYON'],
+            ['title'=>'Çekim Türleri','desc'=>'Çekim kalemleri, standart ücretler ve takvim renkleri','icon'=>'dashicons-art','url'=>admin_url('admin.php?page=pano-shoot-types'),'tag'=>'OPERASYON'],
             ['title'=>'İş Kategorileri','desc'=>'Bireysel, salon ve kurumsal iş akışları','icon'=>'dashicons-category','url'=>admin_url('admin.php?page=pano-job-categories'),'tag'=>'YAPILANDIRMA'],
             ['title'=>'İş Durumları','desc'=>'İş aşamalarını ve durum seçeneklerini yönetin','icon'=>'dashicons-yes-alt','url'=>admin_url('admin.php?page=pano-job-statuses'),'tag'=>'YAPILANDIRMA'],
             ['title'=>'Uygulama Kullanıcıları','desc'=>'Portal hesapları ve uygulama parolaları','icon'=>'dashicons-admin-users','url'=>admin_url('admin.php?page=pano-app-users'),'tag'=>'ERİŞİM'],
