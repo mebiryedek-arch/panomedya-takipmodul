@@ -50,6 +50,14 @@ final class PanoMedya_REST {
             ['methods' => WP_REST_Server::CREATABLE, 'callback' => [self::class, 'create_transaction'], 'permission_callback' => [self::class, 'can_manage_finance']],
         ]);
         register_rest_route('panomedya/v1', '/finance/summary', ['methods' => WP_REST_Server::READABLE, 'callback' => [self::class, 'finance_summary'], 'permission_callback' => [self::class, 'can_manage_finance']]);
+        register_rest_route('panomedya/v1', '/app-users', [
+            ['methods' => WP_REST_Server::READABLE, 'callback' => [self::class, 'list_app_users'], 'permission_callback' => [self::class, 'can_manage_app_users']],
+            ['methods' => WP_REST_Server::CREATABLE, 'callback' => [self::class, 'create_app_user'], 'permission_callback' => [self::class, 'can_manage_app_users']],
+        ]);
+        register_rest_route('panomedya/v1', '/app-users/(?P<id>\\d+)', [
+            ['methods' => WP_REST_Server::EDITABLE, 'callback' => [self::class, 'update_app_user'], 'permission_callback' => [self::class, 'can_manage_app_users']],
+            ['methods' => WP_REST_Server::DELETABLE, 'callback' => [self::class, 'delete_app_user'], 'permission_callback' => [self::class, 'can_manage_app_users']],
+        ]);
     }
 
     public static function can_manage_jobs(): bool { return current_user_can('pano_manage_jobs') || current_user_can('pano_manage_all'); }
@@ -293,6 +301,58 @@ final class PanoMedya_REST {
         $income = (float) $wpdb->get_var("SELECT COALESCE(SUM(amount),0) FROM $table WHERE kind='income'");
         $expense = (float) $wpdb->get_var("SELECT COALESCE(SUM(amount),0) FROM $table WHERE kind='expense'");
         return rest_ensure_response(['income' => $income, 'expense' => $expense, 'balance' => $income - $expense]);
+    }
+
+    public static function can_manage_app_users(): bool { return current_user_can('manage_options'); }
+
+    public static function list_app_users(): WP_REST_Response {
+        $users = get_users(['role' => 'pano_operator', 'orderby' => 'display_name', 'order' => 'ASC']);
+        return rest_ensure_response(array_map(static function ($user) {
+            return ['id' => (int) $user->ID, 'username' => $user->user_login, 'name' => $user->display_name, 'email' => $user->user_email, 'active' => (bool) get_user_meta($user->ID, 'pano_app_active', true) || get_user_meta($user->ID, 'pano_app_active', true) === ''];
+        }, $users));
+    }
+
+    public static function create_app_user(WP_REST_Request $request): WP_REST_Response {
+        $username = sanitize_user((string) $request->get_param('username'), true);
+        $password = (string) $request->get_param('password');
+        $name = sanitize_text_field((string) $request->get_param('name'));
+        $email = sanitize_email((string) $request->get_param('email'));
+        if ($username === '' || strlen($password) < 10 || $name === '') return new WP_REST_Response(['message' => 'Kullanıcı adı, ad ve en az 10 karakterli şifre gereklidir.'], 400);
+        if (username_exists($username)) return new WP_REST_Response(['message' => 'Bu kullanıcı adı zaten kullanılıyor.'], 409);
+        if ($email && !is_email($email)) return new WP_REST_Response(['message' => 'E-posta adresi geçerli değil.'], 400);
+        if ($email && email_exists($email)) return new WP_REST_Response(['message' => 'Bu e-posta adresi zaten kayıtlı.'], 409);
+        $id = wp_insert_user(['user_login' => $username, 'user_pass' => $password, 'display_name' => $name, 'user_email' => $email, 'role' => 'pano_operator']);
+        if (is_wp_error($id)) return new WP_REST_Response(['message' => $id->get_error_message()], 400);
+        update_user_meta($id, 'pano_app_active', 1);
+        return new WP_REST_Response(['id' => (int) $id, 'message' => 'Uygulama hesabı oluşturuldu.'], 201);
+    }
+
+    public static function update_app_user(WP_REST_Request $request): WP_REST_Response {
+        $id = absint($request['id']);
+        $user = get_user_by('id', $id);
+        if (!$user || !in_array('pano_operator', (array) $user->roles, true)) return new WP_REST_Response(['message' => 'Uygulama kullanıcısı bulunamadı.'], 404);
+        $name = sanitize_text_field((string) $request->get_param('name'));
+        $email = sanitize_email((string) $request->get_param('email'));
+        $password = (string) $request->get_param('password');
+        if ($name === '') return new WP_REST_Response(['message' => 'Ad alanı boş bırakılamaz.'], 400);
+        if ($email && !is_email($email)) return new WP_REST_Response(['message' => 'E-posta adresi geçerli değil.'], 400);
+        $data = ['ID' => $id, 'display_name' => $name, 'user_email' => $email];
+        if ($password !== '') {
+            if (strlen($password) < 10) return new WP_REST_Response(['message' => 'Yeni şifre en az 10 karakter olmalıdır.'], 400);
+            $data['user_pass'] = $password;
+        }
+        $result = wp_update_user($data);
+        if (is_wp_error($result)) return new WP_REST_Response(['message' => $result->get_error_message()], 400);
+        return rest_ensure_response(['message' => 'Kullanıcı bilgileri güncellendi.']);
+    }
+
+    public static function delete_app_user(WP_REST_Request $request): WP_REST_Response {
+        $id = absint($request['id']);
+        $user = get_user_by('id', $id);
+        if (!$user || !in_array('pano_operator', (array) $user->roles, true)) return new WP_REST_Response(['message' => 'Uygulama kullanıcısı bulunamadı.'], 404);
+        require_once ABSPATH . 'wp-admin/includes/user.php';
+        if (!wp_delete_user($id)) return new WP_REST_Response(['message' => 'Kullanıcı silinemedi.'], 500);
+        return rest_ensure_response(['message' => 'Uygulama hesabı silindi.']);
     }
 
     private static function valid_datetime(string $value): bool {
