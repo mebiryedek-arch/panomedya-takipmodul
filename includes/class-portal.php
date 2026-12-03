@@ -15,7 +15,8 @@ final class PanoMedya_Portal {
 
     public static function register_rewrite(): void {
         add_rewrite_rule('^takip/?$', 'index.php?pano_portal=1', 'top');
-        add_rewrite_rule('^pano-portal-sw\\.js
+        add_rewrite_rule('^pano-portal-sw\\.js$', 'index.php?pano_sw=1', 'top');
+        add_rewrite_rule('^pano-app-manifest\\.webmanifest$', 'index.php?pano_manifest=1', 'top');
     }
 
     public static function query_vars(array $vars): array {
