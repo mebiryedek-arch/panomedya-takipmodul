@@ -346,6 +346,7 @@ html,body.pano-portal-body{width:100%;max-width:100%;overflow-x:hidden}
  #pano-jobs-list-view .pano-row-actions{display:flex;flex-direction:column;flex-wrap:nowrap;gap:9px;width:100%;margin:0}
  #pano-jobs-list-view .pano-job-edit,#pano-jobs-list-view .pano-job-detail,#pano-jobs-list-view .pano-job-delete{flex:0 0 36px;width:36px;min-width:36px;height:36px;min-height:36px;display:grid;place-items:center;padding:0!important;border-radius:10px;font-size:19px;line-height:1}
  #pano-jobs-list-view .pano-job-edit{background:#f2f6fc;color:#315f9d;border-color:#dce6f2}
+ #pano-jobs-list-view .pano-job-detail{background:#eef8f4;color:#28745a;border:1px solid #d5ebe0}
  #pano-jobs-list-view .pano-job-delete{background:#fff7f7;color:#a34343;border-color:#f0dada}
  #pano-jobs-list-view .pano-table tbody tr>td[colspan]{grid-column:1/-1!important;grid-row:auto!important}
 }
