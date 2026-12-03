@@ -560,3 +560,16 @@ html,body.pano-portal-body{width:100%;max-width:100%;overflow-x:hidden}
   letter-spacing:.35px!important;
  }
 }
+
+
+/* Mobile layout: swap category and status positions to give category text room. */
+@media(max-width:650px){
+ #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(1){
+  grid-column:1!important;grid-row:4!important;
+  padding:7px 0 2px!important;border-top:1px solid #edf1f6!important;
+ }
+ #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(7){
+  grid-column:1!important;grid-row:2!important;
+  padding:7px 0 2px!important;border-top:1px solid #edf1f6!important;
+ }
+}
