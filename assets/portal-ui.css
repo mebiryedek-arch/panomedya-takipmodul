@@ -819,3 +819,24 @@ html,body.pano-portal-body{width:100%;max-width:100%;overflow-x:hidden}
   display:inline!important;margin:0!important;
  }
 }
+
+
+/* Mobile: keep edit/delete buttons inside the full-width category row, aligned right. */
+@media(max-width:650px){
+ #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(1){
+  display:flex!important;flex-direction:row!important;align-items:center!important;
+  justify-content:space-between!important;gap:10px!important;
+ }
+ #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(1) .pano-category-info{
+  flex:1 1 auto!important;min-width:0!important;
+ }
+ #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(1) .pano-row-actions{
+  position:static!important;inset:auto!important;right:auto!important;bottom:auto!important;
+  flex:0 0 auto!important;display:flex!important;flex-direction:row!important;
+  align-items:center!important;justify-content:flex-end!important;gap:7px!important;
+  width:auto!important;margin:0 0 0 auto!important;z-index:auto!important;
+ }
+ #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row{
+  padding-bottom:9px!important;
+ }
+}
