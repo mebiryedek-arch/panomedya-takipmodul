@@ -47,3 +47,6 @@
   .pano-job-fields,.pano-job-edit-form{grid-template-columns:minmax(0,1fr)}
   .pano-job-edit-form>.pano-job-edit-notes,.pano-job-edit-form>.pano-job-pricing{grid-column:1}
 }
+
+/* Crew and member edit/archive actions */
+.pano-crew-actions,.pano-member-actions{display:flex;flex-wrap:wrap;gap:7px}.pano-crew-actions button,.pano-member-actions button{border:1px solid #dce4ee;border-radius:8px;background:#f8fafc;color:#38516f;padding:6px 10px;font-size:11px;font-weight:600;cursor:pointer}.pano-crew-actions button:hover,.pano-member-actions button:hover{background:#eef4fb;border-color:#b9cbe0}.pano-crew-actions .pano-crew-delete,.pano-member-actions .pano-member-delete{color:#a33b42;border-color:#f0d9db;background:#fffafa}.pano-member-actions{margin-left:auto;flex:0 0 auto}
