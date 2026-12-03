@@ -29,14 +29,14 @@
 
 
 /* Desktop-first two/three-column job entry and edit forms */
-@media(min-width:1101px){
-  .pano-job-fields{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:18px;row-gap:14px}
-  .pano-job-edit-form{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:18px;row-gap:14px}
+@media(min-width:601px){
+  .pano-job-fields{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px;row-gap:14px}
+  .pano-job-edit-form{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px;row-gap:14px}
   .pano-job-edit-form>.pano-job-edit-notes{grid-column:1/-1}
   .pano-job-edit-form>.pano-job-pricing{grid-column:1/-1}
   .pano-job-edit-form>.pano-payment-summary{grid-column:1/-1}
 }
-@media(min-width:601px) and (max-width:1100px){
+@media(min-width:601px) and (max-width:900px){
   .pano-job-fields,.pano-job-edit-form{grid-template-columns:repeat(2,minmax(0,1fr))}
   .pano-job-pricing .pano-shoot-type-list{grid-template-columns:repeat(2,minmax(0,1fr))}
   .pano-job-edit-form>.pano-job-edit-notes,.pano-job-edit-form>.pano-job-pricing,
