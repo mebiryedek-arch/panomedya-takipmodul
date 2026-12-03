@@ -537,3 +537,26 @@ html,body.pano-portal-body{width:100%;max-width:100%;overflow-x:hidden}
  #pano-jobs-list-view .pano-category-info{display:inline-flex;flex-direction:row;align-items:center;gap:6px;min-width:0}
  #pano-jobs-list-view .pano-shoot-kind{display:inline-flex;align-items:center;gap:5px;font-size:11px;line-height:1.25;color:#586b84}
 }
+
+
+/* Mobile job cards: use the available width more efficiently and sharpen date typography. */
+@media(max-width:650px){
+ #pano-jobs-list-view .pano-table-scroll{
+  width:calc(100% + 10px)!important;max-width:none!important;
+  margin-left:-5px!important;margin-right:-5px!important;
+ }
+ #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row{
+  grid-template-columns:minmax(0,11fr) minmax(0,9fr)!important;
+  column-gap:8px!important;
+ }
+ #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(2){
+  font-family:"Arial Narrow","Roboto Condensed","Liberation Sans Narrow",Arial,sans-serif!important;
+  font-size:12px!important;font-weight:800!important;
+  letter-spacing:-.25px!important;line-height:1.25!important;
+  font-stretch:condensed!important;
+ }
+ #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(2):before{
+  font-family:inherit!important;font-size:9px!important;font-weight:750!important;
+  letter-spacing:.35px!important;
+ }
+}
