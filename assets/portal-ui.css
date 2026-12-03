@@ -371,3 +371,11 @@ html,body.pano-portal-body{width:100%;max-width:100%;overflow-x:hidden}
 }
 #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td{background:transparent!important}
 #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:first-child .pano-pill{background:var(--pano-category-row-color,#eef3f9)!important;border-color:var(--pano-category-row-color,#eef3f9)!important}
+
+
+/* Desktop job list: color only the first category cell using its shoot-type color. */
+@media(min-width:651px){
+ #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td{background:#fff!important}
+ #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:first-child{background:var(--pano-category-row-color,#eef3f9)!important}
+ #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:first-child .pano-pill{background:transparent!important;border-color:transparent!important}
+}
