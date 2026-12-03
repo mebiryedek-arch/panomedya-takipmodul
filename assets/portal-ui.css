@@ -493,31 +493,33 @@ html,body.pano-portal-body{width:100%;max-width:100%;overflow-x:hidden}
 }
 
 
-/* Mobile phone rows: keep phone glyph, number and WhatsApp action inline. */
+/* Mobile phone rows: compact, polished inline alignment. */
 @media(max-width:650px){
  #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(5),
  #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(6){
   display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
   align-items:center!important;align-content:center!important;
-  justify-content:flex-start!important;gap:6px!important;
-  min-width:0!important;min-height:42px!important;
-  white-space:nowrap!important;line-height:1.2!important;
+  justify-content:flex-start!important;gap:4px!important;
+  min-width:0!important;min-height:38px!important;
+  white-space:nowrap!important;line-height:1.15!important;
+  font-size:13px!important;
  }
  #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(5):before,
  #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(6):before{
   display:inline-flex!important;position:static!important;flex:0 0 auto!important;
   align-items:center!important;justify-content:center!important;
-  margin:0!important;line-height:1!important;white-space:nowrap!important;
+  margin:0!important;font-size:13px!important;line-height:1!important;
+  white-space:nowrap!important;opacity:.78!important;
  }
  #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(5) .pano-whatsapp-link,
  #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(6) .pano-whatsapp-link{
   display:inline-flex!important;position:static!important;flex:0 0 auto!important;
   align-items:center!important;justify-content:center!important;
-  margin:0 0 0 2px!important;padding:0!important;
+  margin:0 0 0 1px!important;padding:0!important;
   line-height:1!important;vertical-align:middle!important;
  }
  #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(5) .pano-wa-svg,
  #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(6) .pano-wa-svg{
-  display:block!important;flex:0 0 16px!important;width:16px!important;height:16px!important;
+  display:block!important;flex:0 0 15px!important;width:15px!important;height:15px!important;
  }
 }
