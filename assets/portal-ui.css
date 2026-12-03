@@ -529,13 +529,11 @@ html,body.pano-portal-body{width:100%;max-width:100%;overflow-x:hidden}
 }
 
 
-/* Show shoot type beneath category on desktop and beside it on mobile. */
-#pano-jobs-list-view .pano-category-info{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
-#pano-jobs-list-view .pano-shoot-kind{display:block;margin:0;color:#718096;font-size:10px;font-weight:600;line-height:1.25;white-space:normal}
+/* Keep category placement unchanged; show category and shoot type on one line. */
+#pano-jobs-list-view .pano-category-info{display:inline-flex;flex-direction:row;align-items:center;gap:7px;min-width:0;white-space:normal}
+#pano-jobs-list-view .pano-shoot-kind{display:inline-flex;align-items:center;gap:6px;margin:0;color:#718096;font-size:10px;font-weight:600;line-height:1.25;white-space:normal}
+#pano-jobs-list-view .pano-shoot-kind:before{content:"/";color:#9aa7b8;font-weight:700}
 @media(max-width:650px){
- #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:first-child{display:flex!important;flex-direction:row!important;align-items:center!important;gap:7px!important;grid-column:1/-1!important;padding-top:0!important;padding-bottom:7px!important;white-space:normal!important}
- #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:first-child:before{display:none!important;content:none!important}
- #pano-jobs-list-view .pano-category-info{display:flex;flex-direction:row;align-items:center;gap:6px;min-width:0}
+ #pano-jobs-list-view .pano-category-info{display:inline-flex;flex-direction:row;align-items:center;gap:6px;min-width:0}
  #pano-jobs-list-view .pano-shoot-kind{display:inline-flex;align-items:center;gap:5px;font-size:11px;line-height:1.25;color:#586b84}
- #pano-jobs-list-view .pano-shoot-kind:before{content:"/";color:#9aa7b8;font-weight:700}
 }
