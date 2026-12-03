@@ -7,6 +7,10 @@ final class PanoMedya_REST {
     public static function routes(): void {
         register_rest_route('panomedya/v1', '/job-statuses', ['methods' => WP_REST_Server::READABLE, 'callback' => static function () { return rest_ensure_response(PanoMedya_Admin::job_statuses()); }, 'permission_callback' => [self::class, 'can_manage_jobs']]);
         register_rest_route('panomedya/v1', '/job-categories', ['methods' => WP_REST_Server::READABLE, 'callback' => static function () { return rest_ensure_response(PanoMedya_Admin::job_categories()); }, 'permission_callback' => [self::class, 'can_manage_jobs']]);
+        register_rest_route('panomedya/v1', '/portal-settings', [
+            ['methods' => WP_REST_Server::READABLE, 'callback' => [self::class, 'get_portal_settings'], 'permission_callback' => [self::class, 'can_manage_jobs']],
+            ['methods' => WP_REST_Server::CREATABLE, 'callback' => [self::class, 'save_portal_settings'], 'permission_callback' => [self::class, 'can_manage_jobs']],
+        ]);
         register_rest_route('panomedya/v1', '/shoot-types', [
             ['methods' => WP_REST_Server::READABLE, 'callback' => [self::class, 'list_shoot_types'], 'permission_callback' => [self::class, 'can_manage_jobs']],
             ['methods' => WP_REST_Server::CREATABLE, 'callback' => [self::class, 'save_shoot_types'], 'permission_callback' => [self::class, 'can_manage_jobs']],
@@ -64,6 +68,27 @@ final class PanoMedya_REST {
             ['methods' => WP_REST_Server::EDITABLE, 'callback' => [self::class, 'update_app_user'], 'permission_callback' => [self::class, 'can_manage_app_users']],
             ['methods' => WP_REST_Server::DELETABLE, 'callback' => [self::class, 'delete_app_user'], 'permission_callback' => [self::class, 'can_manage_app_users']],
         ]);
+    }
+
+    public static function get_portal_settings(WP_REST_Request $request): WP_REST_Response {
+        $defaults = ['category_colors'=>['bireysel'=>'#EAF2FF','salon'=>'#EAF8F0','kurumsal'=>'#FFF3E6'],'whatsapp_template'=>'Merhaba {isim}, {tarih} tarihli düğününüz için dış çekim konusunda sizinle görüşmek isteriz. Size uygun olduğunuz bir zamanda kısa bir görüşme yapabilir miyiz?'];
+        $saved = get_option('pano_portal_settings', []);
+        return rest_ensure_response(wp_parse_args(is_array($saved) ? $saved : [], $defaults));
+    }
+
+    public static function save_portal_settings(WP_REST_Request $request): WP_REST_Response {
+        if (!current_user_can('pano_manage_settings') && !current_user_can('pano_manage_all') && !current_user_can('manage_options')) return new WP_REST_Response(['message'=>'Bu ayarı değiştirme yetkiniz yok.'],403);
+        $input = $request->get_json_params(); $colors = [];
+        foreach (['bireysel','salon','kurumsal'] as $category) {
+            $candidate = sanitize_hex_color($input['category_colors'][$category] ?? '');
+            $colors[$category] = $candidate ?: ['bireysel'=>'#EAF2FF','salon'=>'#EAF8F0','kurumsal'=>'#FFF3E6'][$category];
+        }
+        $template = sanitize_textarea_field($input['whatsapp_template'] ?? '');
+        if ($template === '') return new WP_REST_Response(['message'=>'WhatsApp mesaj şablonu boş bırakılamaz.'],400);
+        if (strlen($template) > 4500) return new WP_REST_Response(['message'=>'Mesaj şablonu en fazla 1500 karakter olabilir.'],400);
+        $settings = ['category_colors'=>$colors,'whatsapp_template'=>$template];
+        update_option('pano_portal_settings', $settings, false);
+        return rest_ensure_response($settings);
     }
 
     public static function can_manage_jobs(): bool { return current_user_can('pano_manage_jobs') || current_user_can('pano_manage_all'); }
