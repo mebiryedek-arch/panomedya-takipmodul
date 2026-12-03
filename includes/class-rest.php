@@ -21,7 +21,7 @@ final class PanoMedya_REST {
                 'args' => [
                     'title' => ['required' => true, 'type' => 'string', 'sanitize_callback' => 'sanitize_text_field'],
                     'starts_at' => ['required' => true, 'type' => 'string'], 'ends_at' => ['required' => false, 'type' => 'string'],
-                    'client_id' => ['type' => 'integer', 'default' => 0], 'business_id' => ['type' => 'integer', 'default' => 0], 'venue_id' => ['type' => 'integer', 'default' => 0],
+                    'client_id' => ['type' => 'integer', 'default' => 0], 'business_id' => ['type' => 'integer', 'default' => 0], 
                     'job_type' => ['type' => 'string', 'default' => 'other', 'sanitize_callback' => 'sanitize_key'], 'crew_preference' => ['type' => 'string', 'default' => 'any', 'enum' => ['any','female_only','male_only']], 'location' => ['type' => 'string', 'sanitize_callback' => 'sanitize_text_field'],
                     'agreed_fee' => ['type' => 'number', 'default' => 0], 'budget' => ['type' => 'number', 'default' => 0], 'notes' => ['type' => 'string', 'sanitize_callback' => 'sanitize_textarea_field'],
                     'crew_ids' => ['type' => 'array', 'items' => ['type' => 'integer'], 'default' => []],
@@ -126,7 +126,7 @@ final class PanoMedya_REST {
 
     public static function list_jobs(WP_REST_Request $request): WP_REST_Response {
         global $wpdb;
-        $rows = $wpdb->get_results("SELECT j.*, (SELECT COALESCE(SUM(CASE WHEN pp.payment_type='refund' THEN -pp.amount ELSE pp.amount END),0) FROM " . self::table('job_payments') . " pp WHERE pp.job_id=j.id) AS paid_total, GREATEST(0,COALESCE(NULLIF(j.job_total,0),j.agreed_fee)-j.discount_amount) AS net_total, CASE WHEN (SELECT COALESCE(SUM(CASE WHEN ps.payment_type='refund' THEN -ps.amount ELSE ps.amount END),0) FROM " . self::table('job_payments') . " ps WHERE ps.job_id=j.id) >= GREATEST(0,COALESCE(NULLIF(j.job_total,0),j.agreed_fee)-j.discount_amount) THEN 'paid' WHEN (SELECT COALESCE(SUM(CASE WHEN ps2.payment_type='refund' THEN -ps2.amount ELSE ps2.amount END),0) FROM " . self::table('job_payments') . " ps2 WHERE ps2.job_id=j.id)>0 THEN 'partial' ELSE 'unpaid' END AS payment_status, c.name AS client_name, b.name AS business_name, v.name AS venue_name, (SELECT COUNT(*) FROM " . self::table('job_crews') . " jc WHERE jc.job_id=j.id) AS crew_count, (SELECT GROUP_CONCAT(jc2.crew_id ORDER BY jc2.crew_id SEPARATOR ',') FROM " . self::table('job_crews') . " jc2 WHERE jc2.job_id=j.id) AS crew_ids FROM " . self::table('jobs') . " j LEFT JOIN " . self::table('clients') . " c ON c.id=j.client_id LEFT JOIN " . self::table('businesses') . " b ON b.id=j.business_id LEFT JOIN " . self::table('venues') . " v ON v.id=j.venue_id WHERE j.is_archived=0 ORDER BY j.starts_at ASC LIMIT 300", ARRAY_A);
+        $rows = $wpdb->get_results("SELECT j.*, (SELECT COALESCE(SUM(CASE WHEN pp.payment_type='refund' THEN -pp.amount ELSE pp.amount END),0) FROM " . self::table('job_payments') . " pp WHERE pp.job_id=j.id) AS paid_total, GREATEST(0,COALESCE(NULLIF(j.job_total,0),j.agreed_fee)-j.discount_amount) AS net_total, CASE WHEN (SELECT COALESCE(SUM(CASE WHEN ps.payment_type='refund' THEN -ps.amount ELSE ps.amount END),0) FROM " . self::table('job_payments') . " ps WHERE ps.job_id=j.id) >= GREATEST(0,COALESCE(NULLIF(j.job_total,0),j.agreed_fee)-j.discount_amount) THEN 'paid' WHEN (SELECT COALESCE(SUM(CASE WHEN ps2.payment_type='refund' THEN -ps2.amount ELSE ps2.amount END),0) FROM " . self::table('job_payments') . " ps2 WHERE ps2.job_id=j.id)>0 THEN 'partial' ELSE 'unpaid' END AS payment_status, c.name AS client_name, b.name AS business_name, (SELECT COUNT(*) FROM " . self::table('job_crews') . " jc WHERE jc.job_id=j.id) AS crew_count, (SELECT GROUP_CONCAT(jc2.crew_id ORDER BY jc2.crew_id SEPARATOR ',') FROM " . self::table('job_crews') . " jc2 WHERE jc2.job_id=j.id) AS crew_ids FROM " . self::table('jobs') . " j LEFT JOIN " . self::table('clients') . " c ON c.id=j.client_id LEFT JOIN " . self::table('businesses') . " b ON b.id=j.business_id WHERE j.is_archived=0 ORDER BY j.starts_at ASC LIMIT 300", ARRAY_A);
         return rest_ensure_response($rows ?: []);
     }
 
@@ -148,9 +148,8 @@ final class PanoMedya_REST {
         $crew_ids = array_values(array_unique(array_filter(array_map('absint', (array) $request['crew_ids']))));
         $crew_preference = sanitize_key($request->get_param('crew_preference') ?: 'any');
         if (!in_array($crew_preference, ['any','female_only','male_only'], true)) return new WP_REST_Response(['message'=>'Geçersiz ekip tercihi.'],400);
-        $business_id = absint($request['business_id']); $venue_id = absint($request['venue_id']);
+        $business_id = absint($request['business_id']);
         if ($business_id && !$wpdb->get_var($wpdb->prepare("SELECT id FROM " . self::table('businesses') . " WHERE id=%d AND is_active=1", $business_id))) return new WP_REST_Response(['message'=>'Seçilen işletme bulunamadı veya pasif.'],400);
-        if ($venue_id && !$wpdb->get_var($wpdb->prepare("SELECT id FROM " . self::table('venues') . " WHERE id=%d AND business_id=%d AND is_active=1", $venue_id, $business_id))) return new WP_REST_Response(['message'=>'Seçilen organizasyon alanı bu işletmeye ait değil.'],400);
         $category = sanitize_key($request->get_param('category') ?: 'bireysel');
         if (!array_key_exists($category, PanoMedya_Admin::job_categories())) return new WP_REST_Response(['message'=>'Geçersiz kategori.'],400);
         $type_ids = array_values(array_unique(array_filter(array_map('absint',(array)$request->get_param('shoot_type_ids')))));
@@ -183,7 +182,7 @@ final class PanoMedya_REST {
         }
         $ok = $wpdb->insert(self::table('jobs'), [
             'title' => sanitize_text_field($request['title']), 'client_id' => absint($request['client_id']),
-            'business_id' => $business_id, 'venue_id' => $venue_id,
+            'business_id' => $business_id,
             'category' => $category, 'couple_name' => sanitize_text_field($request->get_param('couple_name')),
             'tel1' => sanitize_text_field($request->get_param('tel1')), 'tel2' => sanitize_text_field($request->get_param('tel2')),
             'company_name' => sanitize_text_field($request->get_param('company_name')), 'contact_person' => sanitize_text_field($request->get_param('contact_person')),
@@ -226,14 +225,12 @@ final class PanoMedya_REST {
         $notes = sanitize_textarea_field($request->get_param('notes') ?? $existing['notes']);
         $client_id = absint($request->get_param('client_id') ?? $existing['client_id']);
         $business_id = absint($request->get_param('business_id') ?? $existing['business_id']);
-        $venue_id = absint($request->get_param('venue_id') ?? $existing['venue_id']);
         $job_type = sanitize_key($request->get_param('job_type') ?? $existing['job_type']);
         $agreed_fee = max(0, (float) ($request->get_param('agreed_fee') ?? $existing['agreed_fee']));
         $budget = max(0, (float) ($request->get_param('budget') ?? $existing['budget']));
         $crew_preference = sanitize_key($request->get_param('crew_preference') ?? ($existing['crew_preference'] ?? 'any'));
         if (!in_array($crew_preference, ['any','female_only','male_only'], true)) return new WP_REST_Response(['message'=>'Geçersiz ekip tercihi.'],400);
         if ($business_id && !$wpdb->get_var($wpdb->prepare("SELECT id FROM ".self::table('businesses')." WHERE id=%d AND is_active=1", $business_id))) return new WP_REST_Response(['message'=>'Seçilen işletme bulunamadı veya pasif.'],400);
-        if ($venue_id && !$wpdb->get_var($wpdb->prepare("SELECT id FROM ".self::table('venues')." WHERE id=%d AND business_id=%d AND is_active=1", $venue_id, $business_id))) return new WP_REST_Response(['message'=>'Seçilen organizasyon alanı bu işletmeye ait değil.'],400);
         $start = sanitize_text_field($request->get_param('starts_at') ?? $existing['starts_at']);
         $end_input = sanitize_text_field($request->get_param('ends_at') ?? '');
         $duration_hours = max(1, min(24, (int) ($request->get_param('duration_hours') ?: 4)));
@@ -254,7 +251,7 @@ final class PanoMedya_REST {
                 if ($conflict) { $wpdb->query('ROLLBACK'); return new WP_REST_Response(['message' => 'Ekip üyesi seçilen saatlerde başka bir çekimde görevli.', 'crew_id' => $crew_id, 'conflict_job_id' => (int) $conflict], 409); }
             }
         }
-        $job_data = ['title'=>$title,'client_id'=>$client_id,'business_id'=>$business_id,'venue_id'=>$venue_id,'job_type'=>$job_type,'crew_preference'=>$crew_preference,'agreed_fee'=>$agreed_fee,'budget'=>$budget,'location'=>$location,'notes'=>$notes,'starts_at'=>$start,'ends_at'=>$end,'status'=>$status];
+        $job_data = ['title'=>$title,'client_id'=>$client_id,'business_id'=>$business_id,'job_type'=>$job_type,'crew_preference'=>$crew_preference,'agreed_fee'=>$agreed_fee,'budget'=>$budget,'location'=>$location,'notes'=>$notes,'starts_at'=>$start,'ends_at'=>$end,'status'=>$status];
         foreach (['category','couple_name','tel1','tel2','company_name','contact_person','event_name','event_date','linked_job_id','discount_amount'] as $field) { if ($request->has_param($field)) { $value=$request->get_param($field); if ($field === 'category') { $value = sanitize_key($value); if (!array_key_exists($value, PanoMedya_Admin::job_categories())) return new WP_REST_Response(['message'=>'Geçersiz kategori.'],400); } $job_data[$field]=in_array($field,['linked_job_id'],true)?absint($value):(in_array($field,['discount_amount'],true)?max(0,(float)$value):sanitize_text_field($value)); } }
         if ($request->has_param('agreed_fee')) $job_data['job_total']=$agreed_fee;
         if ($request->has_param('shoot_type_ids')) { $snap=[]; foreach ((array)$request->get_param('shoot_type_ids') as $type_id) { $t=$wpdb->get_row($wpdb->prepare("SELECT id,name,price FROM ".self::table('shoot_types')." WHERE id=%d AND is_active=1",absint($type_id)),ARRAY_A); if($t)$snap[]=['id'=>(int)$t['id'],'name'=>$t['name'],'price'=>(float)$t['price'],'color'=>$t['color']]; } $job_data['selected_types']=wp_json_encode($snap,JSON_UNESCAPED_UNICODE); }
