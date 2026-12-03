@@ -771,3 +771,23 @@ html,body.pano-portal-body{width:100%;max-width:100%;overflow-x:hidden}
 #pano-jobs-list-view .pano-status-actions-cell .pano-job-delete:hover{
  background:#ffeded!important;border-color:#ebc9ce!important;
 }
+
+
+/* Mobile card: stack phone 2 beneath phone 1, alongside the category field. */
+@media(max-width:650px){
+ #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(1){
+  grid-column:1!important;grid-row:3 / span 2!important;
+  align-self:stretch!important;display:flex!important;align-items:center!important;
+  padding:6px 0!important;border-top:1px solid #edf1f6!important;
+ }
+ #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(5){
+  grid-column:2!important;grid-row:3!important;
+  display:flex!important;align-items:center!important;
+  min-height:36px!important;padding:4px 0!important;
+ }
+ #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(6){
+  grid-column:2!important;grid-row:4!important;
+  display:flex!important;align-items:center!important;
+  min-height:36px!important;padding:4px 0!important;
+ }
+}
