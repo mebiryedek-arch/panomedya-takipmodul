@@ -491,3 +491,29 @@ html,body.pano-portal-body{width:100%;max-width:100%;overflow-x:hidden}
   font-weight:700!important;color:#26364d!important;
  }
 }
+
+
+/* Vertically center phone numbers and WhatsApp links in mobile job cards. */
+@media(max-width:650px){
+ #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(5),
+ #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(6){
+  display:flex!important;align-items:center!important;flex-wrap:wrap!important;
+  align-content:center!important;min-height:42px!important;
+  line-height:1.35!important;gap:0!important;
+ }
+ #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(5):before,
+ #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(6):before{
+  display:inline-flex!important;align-items:center!important;align-self:center!important;
+  margin:0 6px 0 0!important;line-height:1!important;
+ }
+ #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(5) .pano-whatsapp-link,
+ #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(6) .pano-whatsapp-link{
+  display:inline-flex!important;align-items:center!important;align-self:center!important;
+  justify-content:center!important;vertical-align:middle!important;
+  margin:0 0 0 6px!important;line-height:1!important;
+ }
+ #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(5) .pano-wa-svg,
+ #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(6) .pano-wa-svg{
+  display:block!important;align-self:center!important;
+ }
+}
