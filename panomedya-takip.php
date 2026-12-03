@@ -9,7 +9,7 @@
  */
 defined('ABSPATH') || exit;
 
-define('PANO_MEDYA_VERSION', '1.4.8');
+define('PANO_MEDYA_VERSION', '1.4.9');
 define('PANO_MEDYA_FILE', __FILE__);
 define('PANO_MEDYA_PATH', plugin_dir_path(__FILE__));
 define('PANO_MEDYA_URL', plugin_dir_url(__FILE__));
