@@ -573,3 +573,25 @@ html,body.pano-portal-body{width:100%;max-width:100%;overflow-x:hidden}
   padding:7px 0 2px!important;border-top:1px solid #edf1f6!important;
  }
 }
+
+
+/* Correct mobile card placement: status sits beside the date, not over customer details. */
+@media(max-width:650px){
+ #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(2){
+  grid-column:1!important;grid-row:1!important;
+ }
+ #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(7){
+  grid-column:2!important;grid-row:1!important;
+  padding:5px 0 9px!important;border:0!important;
+  display:flex!important;align-items:center!important;justify-content:flex-start!important;
+  min-width:0!important;
+ }
+ #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(7):before{
+  content:"DURUM";display:block!important;margin:0 0 3px!important;
+  font-size:8px!important;letter-spacing:.45px!important;
+ }
+ #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(7) .pano-job-status{
+  width:100%!important;min-width:0!important;max-width:100%!important;
+  height:32px!important;min-height:32px!important;font-size:10px!important;
+ }
+}
