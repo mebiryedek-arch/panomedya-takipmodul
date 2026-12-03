@@ -741,3 +741,33 @@ html,body.pano-portal-body{width:100%;max-width:100%;overflow-x:hidden}
   content:none!important;display:none!important;
  }
 }
+
+
+/* Desktop action icon fix: SVG paths must use the button color, not the browser's default black fill. */
+@media(min-width:651px){
+ #pano-jobs-list-view .pano-status-actions-cell .pano-job-edit,
+ #pano-jobs-list-view .pano-status-actions-cell .pano-job-delete{
+  display:grid!important;place-items:center!important;
+  flex:0 0 36px!important;width:36px!important;min-width:36px!important;
+  height:36px!important;min-height:36px!important;padding:0!important;
+  border-radius:10px!important;
+ }
+ #pano-jobs-list-view .pano-status-actions-cell .pano-job-edit{
+  color:#315f9d!important;background:#f3f7fd!important;border-color:#dce7f5!important;
+ }
+ #pano-jobs-list-view .pano-status-actions-cell .pano-job-delete{
+  color:#bd5962!important;background:#fff5f5!important;border-color:#f2dfe1!important;
+ }
+}
+#pano-jobs-list-view .pano-status-actions-cell .pano-job-edit svg,
+#pano-jobs-list-view .pano-status-actions-cell .pano-job-delete svg{
+ display:block!important;width:17px!important;height:17px!important;
+ fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;
+ stroke-linecap:round!important;stroke-linejoin:round!important;
+}
+#pano-jobs-list-view .pano-status-actions-cell .pano-job-edit:hover{
+ background:#eaf2fc!important;border-color:#c7d9ef!important;
+}
+#pano-jobs-list-view .pano-status-actions-cell .pano-job-delete:hover{
+ background:#ffeded!important;border-color:#ebc9ce!important;
+}
