@@ -436,3 +436,37 @@ html,body.pano-portal-body{width:100%;max-width:100%;overflow-x:hidden}
   background:color-mix(in srgb,var(--pano-category-row-color,#eef3f9) 50%,#fff)!important;
  }
 }
+
+
+/* Mobile job cards: keep two equal information columns and align status + actions at the right. */
+@media(max-width:650px){
+ #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row{
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto!important;
+  column-gap:7px!important;
+ }
+ #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(7){
+  grid-column:2!important;grid-row:4!important;justify-self:end!important;
+  display:flex!important;align-items:center!important;justify-content:flex-end!important;
+  gap:4px!important;width:100%!important;min-width:0!important;padding:5px 0!important;
+ }
+ #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(7):before{
+  content:"DURUM:";display:inline!important;flex:0 0 auto;margin:0!important;
+  font-size:8px!important;letter-spacing:0!important;
+ }
+ #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(7) .pano-job-status{
+  flex:1 1 95px!important;width:95px!important;min-width:0!important;max-width:110px!important;
+  height:31px!important;min-height:31px!important;padding:3px 4px!important;font-size:9px!important;
+ }
+ #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(8){
+  grid-column:3!important;grid-row:4!important;justify-self:end!important;
+  display:flex!important;align-items:center!important;justify-content:flex-end!important;
+  width:auto!important;padding:5px 0!important;border:0!important;
+ }
+ #pano-jobs-list-view .pano-row-actions{
+  flex-direction:row!important;align-items:center!important;justify-content:flex-end!important;gap:4px!important;margin:0!important;
+ }
+ #pano-jobs-list-view .pano-job-edit,#pano-jobs-list-view .pano-job-delete{
+  flex:0 0 29px!important;width:29px!important;min-width:29px!important;
+  height:29px!important;min-height:29px!important;
+ }
+}
