@@ -222,3 +222,11 @@ html,body.pano-portal-body{width:100%;max-width:100%;overflow-x:hidden}
 #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td{background:transparent!important}
 #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:first-child .pano-pill{display:inline-flex;align-items:center;max-width:100%;padding:7px 11px;border:1px solid color-mix(in srgb,var(--pano-category-row-color,#eef3f9) 78%,#64748b);border-radius:8px;background:var(--pano-category-row-color,#eef3f9)!important;color:#334155;font-size:11px;font-weight:750;white-space:normal}
 #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row:hover>td{background:transparent!important}
+
+
+/* Hard reset: job rows stay neutral; only the category badge carries color. */
+#pano-jobs-list-view .pano-table tbody tr.pano-job-category-row,
+#pano-jobs-list-view .pano-table tbody tr.pano-job-category-row:hover{background:#fff!important;background-image:none!important}
+#pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td,
+#pano-jobs-list-view .pano-table tbody tr.pano-job-category-row:hover>td{background:#fff!important;background-image:none!important}
+#pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:first-child .pano-pill{background:var(--pano-category-row-color,#eef3f9)!important}
