@@ -216,3 +216,9 @@ html,body.pano-portal-body{width:100%;max-width:100%;overflow-x:hidden}
  .pano-month-weekday{font-size:8px}
  .pano-type-legend>b{max-width:82px}
 }
+
+
+/* Category-only color emphasis for the job list. */
+#pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td{background:transparent!important}
+#pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:first-child .pano-pill{display:inline-flex;align-items:center;max-width:100%;padding:7px 11px;border:1px solid color-mix(in srgb,var(--pano-category-row-color,#eef3f9) 78%,#64748b);border-radius:8px;background:var(--pano-category-row-color,#eef3f9)!important;color:#334155;font-size:11px;font-weight:750;white-space:normal}
+#pano-jobs-list-view .pano-table tbody tr.pano-job-category-row:hover>td{background:transparent!important}
