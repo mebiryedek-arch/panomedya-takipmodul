@@ -595,3 +595,14 @@ html,body.pano-portal-body{width:100%;max-width:100%;overflow-x:hidden}
   height:32px!important;min-height:32px!important;font-size:10px!important;
  }
 }
+
+
+/* Mobile: remove the category label and keep only the category/shoot-type values. */
+@media(max-width:650px){
+ #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(1):before{
+  content:none!important;display:none!important;margin:0!important;
+ }
+ #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(1){
+  gap:0!important;padding-top:4px!important;
+ }
+}
