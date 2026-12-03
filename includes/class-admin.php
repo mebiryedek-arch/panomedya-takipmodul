@@ -6,12 +6,14 @@ final class PanoMedya_Admin {
         add_action('admin_menu', [self::class, 'menu']);
 
         add_action('admin_post_pano_save_app_user', [self::class, 'save_app_user']);
+        add_action('admin_post_pano_save_app_settings', [self::class, 'save_app_settings']);
         add_action('admin_enqueue_scripts', [self::class, 'assets']);
     }
 
     public static function menu(): void {
         add_menu_page('PANO MEDYA', 'PANO MEDYA', 'install_plugins', 'panomedya', [self::class, 'render'], 'dashicons-video-alt3', 26);
-        add_submenu_page('panomedya', 'PANO MEDYA Ayarları', 'Ayarlar', 'install_plugins', 'pano-app-users', [self::class, 'render_app_users']);
+        add_submenu_page('panomedya', 'Uygulama Kullanıcıları', 'Uygulama Kullanıcıları', 'install_plugins', 'pano-app-users', [self::class, 'render_app_users']);
+        add_submenu_page('panomedya', 'Uygulama Ayarları', 'Uygulama Ayarları', 'manage_options', 'pano-app-settings', [self::class, 'render_app_settings']);
 
         add_submenu_page('panomedya', 'İş Durumları', 'İş Durumları', 'install_plugins', 'pano-job-statuses', [self::class, 'render_job_statuses']);
         add_submenu_page('panomedya', 'İş Kategorileri', 'İş Kategorileri', 'install_plugins', 'pano-job-categories', [self::class, 'render_job_categories']);
@@ -21,9 +23,10 @@ final class PanoMedya_Admin {
 
     public static function assets(string $hook): void {
         $page = sanitize_key(wp_unslash($_GET['page'] ?? ''));
-        if (!in_array($page, ['panomedya', 'pano-app-users', 'pano-shoot-types'], true)) return;
+        if (!in_array($page, ['panomedya', 'pano-app-users', 'pano-shoot-types', 'pano-app-settings'], true)) return;
         wp_enqueue_style('panomedya-admin', PANO_MEDYA_URL . 'assets/admin.css', [], PANO_MEDYA_VERSION);
         if ($page === 'panomedya') return;
+        if ($page === 'pano-app-settings') { wp_enqueue_media(); wp_add_inline_script('jquery', 'jQuery(function($){var frame;$("#pano-icon-choose").on("click",function(e){e.preventDefault();frame=wp.media({title:"Uygulama simgesi seç",button:{text:"Bu simgeyi kullan"},multiple:false,library:{type:"image"}});frame.on("select",function(){var item=frame.state().get("selection").first().toJSON();$("#pano-app-icon-url").val(item.url);$("#pano-app-icon-preview").attr("src",item.url).show();$("#pano-icon-clear").prop("hidden",false);});frame.open();});$("#pano-icon-clear").on("click",function(){$("#pano-app-icon-url").val("");$("#pano-app-icon-preview").hide();$(this).prop("hidden",true);});});'); return; }
         if ($page === 'pano-shoot-types') {
             wp_enqueue_script('panomedya-shoot-types', PANO_MEDYA_URL . 'assets/shoot-types.js', [], PANO_MEDYA_VERSION, true);
             wp_localize_script('panomedya-shoot-types', 'PanoMedyaTypes', [
@@ -373,6 +376,42 @@ final class PanoMedya_Admin {
         <?php
     }
 
+
+    public static function save_app_settings(): void {
+        if (!current_user_can('manage_options')) wp_die('Bu işlem için yetkiniz yok.');
+        check_admin_referer('pano_save_app_settings');
+        $url = esc_url_raw(wp_unslash($_POST['app_icon_url'] ?? ''));
+        if ($url && !wp_attachment_is_image(attachment_url_to_postid($url))) wp_die('Lütfen medya kütüphanesinden bir görsel seçin.');
+        update_option('pano_app_icon_url', $url);
+        wp_safe_redirect(admin_url('admin.php?page=pano-app-settings&updated=1'));
+        exit;
+    }
+
+    public static function render_app_settings(): void {
+        if (!current_user_can('manage_options')) wp_die('Bu sayfaya erişim yetkiniz yok.');
+        $icon = esc_url((string) get_option('pano_app_icon_url', ''));
+        ?>
+        <div class="wrap">
+            <h1>PANO MEDYA · Uygulama Ayarları</h1>
+            <p>Portalın ve telefona yüklenen uygulamanın simgesini seçin.</p>
+            <?php if (!empty($_GET['updated'])) : ?><div class="notice notice-success is-dismissible"><p>Uygulama simgesi kaydedildi.</p></div><?php endif; ?>
+            <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" style="max-width:680px;background:#fff;border:1px solid #dcdcde;padding:24px;border-radius:12px">
+                <input type="hidden" name="action" value="pano_save_app_settings">
+                <?php wp_nonce_field('pano_save_app_settings'); ?>
+                <h2 style="margin-top:0">Uygulama simgesi</h2>
+                <p>Altın PANO MEDYA logonuzu önce Medya Kütüphanesi'ne yükleyin, ardından buradan seçin. Kare PNG veya WebP önerilir.</p>
+                <input type="hidden" id="pano-app-icon-url" name="app_icon_url" value="<?php echo esc_attr($icon); ?>">
+                <div style="display:flex;align-items:center;gap:18px;margin:18px 0">
+                    <img id="pano-app-icon-preview" src="<?php echo $icon ?: esc_url(PANO_MEDYA_URL . 'assets/pano-icon.svg'); ?>" alt="Uygulama simgesi" style="width:112px;height:112px;object-fit:contain;border:1px solid #ddd;border-radius:18px;background:#f6f7f7;padding:6px">
+                    <div><button type="button" class="button button-secondary" id="pano-icon-choose">Medya kütüphanesinden seç</button>
+                    <button type="button" class="button" id="pano-icon-clear" <?php echo $icon ? '' : 'hidden'; ?>>Varsayılan simgeye dön</button></div>
+                </div>
+                <?php submit_button('Uygulama simgesini kaydet'); ?>
+            </form>
+        </div>
+        <?php
+    }
+
     public static function render(): void {
         if (!current_user_can('install_plugins') && !current_user_can('manage_options') && !current_user_can('pano_manage_jobs') && !current_user_can('pano_manage_all')) wp_die(esc_html__('Bu sayfaya erişim yetkiniz yok.', 'panomedya'));
         global $wpdb;
@@ -381,6 +420,7 @@ final class PanoMedya_Admin {
             ['title'=>'İş Kategorileri','desc'=>'Bireysel, salon ve kurumsal iş akışları','icon'=>'dashicons-category','url'=>admin_url('admin.php?page=pano-job-categories'),'tag'=>'YAPILANDIRMA'],
             ['title'=>'İş Durumları','desc'=>'İş aşamalarını ve durum seçeneklerini yönetin','icon'=>'dashicons-yes-alt','url'=>admin_url('admin.php?page=pano-job-statuses'),'tag'=>'YAPILANDIRMA'],
             ['title'=>'Uygulama Kullanıcıları','desc'=>'Portal hesapları ve uygulama parolaları','icon'=>'dashicons-admin-users','url'=>admin_url('admin.php?page=pano-app-users'),'tag'=>'ERİŞİM'],
+            ['title'=>'Uygulama Ayarları','desc'=>'PWA uygulama simgesini seçin','icon'=>'dashicons-smartphone','url'=>admin_url('admin.php?page=pano-app-settings'),'tag'=>'UYGULAMA'],
         ];
         $memory = ini_get('memory_limit');
         $upload = ini_get('upload_max_filesize');
