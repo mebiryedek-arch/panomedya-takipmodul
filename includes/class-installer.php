@@ -87,7 +87,6 @@ final class PanoMedya_Installer {
             job_number VARCHAR(32) NULL,
             client_id BIGINT UNSIGNED NULL,
             business_id BIGINT UNSIGNED NULL,
-            venue_id BIGINT UNSIGNED NULL,
             title VARCHAR(190) NOT NULL,
             category VARCHAR(30) NOT NULL DEFAULT 'bireysel',
             couple_name VARCHAR(190) NULL,
@@ -120,7 +119,6 @@ final class PanoMedya_Installer {
             KEY status (status),
             KEY client_id (client_id),
             KEY business_id (business_id),
-            KEY venue_id (venue_id),
             KEY is_archived (is_archived)
         ) $charset;";
 
@@ -215,6 +213,15 @@ final class PanoMedya_Installer {
 
         foreach ($tables as $sql) {
             dbDelta($sql);
+        }
+
+        // Remove the retired job-to-venue field and its index from existing installations.
+        $jobs_table = $p . 'jobs';
+        $venue_column = $wpdb->get_var($wpdb->prepare("SHOW COLUMNS FROM {$jobs_table} LIKE %s", 'venue_id'));
+        if ($venue_column) {
+            $venue_index = $wpdb->get_var($wpdb->prepare("SHOW INDEX FROM {$jobs_table} WHERE Key_name = %s", 'venue_id'));
+            if ($venue_index) $wpdb->query("ALTER TABLE {$jobs_table} DROP INDEX venue_id");
+            $wpdb->query("ALTER TABLE {$jobs_table} DROP COLUMN venue_id");
         }
 
         add_role('pano_operator', 'PANO MEDYA Operatörü', [
