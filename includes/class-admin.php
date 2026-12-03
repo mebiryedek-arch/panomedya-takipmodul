@@ -302,10 +302,24 @@ final class PanoMedya_Admin {
             if (!$message) {
                 foreach ($moves as $from => $to) $wpdb->update($table, ['category' => $to], ['category' => $from], ['%s'], ['%s']);
                 update_option('pano_job_categories', $next, false);
-                $message = 'Kategoriler kaydedildi. Silinen kategorilerdeki işler seçtiğiniz kategoriye aktarıldı.';
+                $portal_settings = get_option('pano_portal_settings', []);
+                if (!is_array($portal_settings)) $portal_settings = [];
+                $saved_colors = isset($portal_settings['category_colors']) && is_array($portal_settings['category_colors']) ? $portal_settings['category_colors'] : [];
+                $posted_colors = isset($_POST['category_colors']) && is_array($_POST['category_colors']) ? wp_unslash($_POST['category_colors']) : [];
+                foreach ($next as $category_key => $category_data) {
+                    $candidate = sanitize_hex_color($posted_colors[$category_key] ?? '');
+                    if ($candidate) $saved_colors[$category_key] = $candidate;
+                    elseif (!isset($saved_colors[$category_key])) $saved_colors[$category_key] = ['bireysel'=>'#EAF2FF','salon'=>'#EAF8F0','kurumsal'=>'#FFF3E6'][$category_key] ?? '#F1F5F9';
+                }
+                $portal_settings['category_colors'] = $saved_colors;
+                if (empty($portal_settings['whatsapp_template'])) $portal_settings['whatsapp_template'] = 'Merhaba {isim}, {tarih} tarihli düğününüz için dış çekim konusunda sizinle görüşmek isteriz. Size uygun olduğunuz bir zamanda kısa bir görüşme yapabilir miyiz?';
+                update_option('pano_portal_settings', $portal_settings, false);
+                $message = 'Kategoriler ve renkleri kaydedildi. Silinen kategorilerdeki işler seçtiğiniz kategoriye aktarıldı.';
             }
         }
         $categories = self::job_categories();
+        $portal_settings = get_option('pano_portal_settings', []);
+        $category_colors = is_array($portal_settings) && isset($portal_settings['category_colors']) && is_array($portal_settings['category_colors']) ? $portal_settings['category_colors'] : [];
         ?>
         <div class="wrap">
           <h1>PANO MEDYA – Kategoriler</h1>
@@ -314,12 +328,13 @@ final class PanoMedya_Admin {
           <form method="post">
             <?php wp_nonce_field('pano_save_job_categories'); ?>
             <table class="widefat striped" style="max-width:1000px">
-              <thead><tr><th>Kategori adı</th><th>Form davranışı</th><th>Kod</th><th>Aktif</th><th>İşleri aktar</th></tr></thead>
+              <thead><tr><th>Kategori adı</th><th>Form davranışı</th><th>Satır rengi</th><th>Kod</th><th>Aktif</th><th>İşleri aktar</th></tr></thead>
               <tbody>
               <?php foreach ($categories as $key => $category) : $label = is_array($category) ? ($category['label'] ?? $key) : $category; $behavior = is_array($category) ? ($category['behavior'] ?? 'individual') : ($key === 'salon' ? 'salon' : ($key === 'kurumsal' ? 'corporate' : 'individual')); ?>
                 <tr>
                   <td><input type="text" name="categories[<?php echo esc_attr($key); ?>][label]" value="<?php echo esc_attr($label); ?>" required></td>
                   <td><select name="categories[<?php echo esc_attr($key); ?>][behavior]"><option value="individual" <?php selected($behavior, 'individual'); ?>>Bireysel alanları</option><option value="salon" <?php selected($behavior, 'salon'); ?>>Salon alanları</option><option value="corporate" <?php selected($behavior, 'corporate'); ?>>Kurumsal alanları</option></select></td>
+                  <td><input type="color" name="category_colors[<?php echo esc_attr($key); ?>]" value="<?php echo esc_attr($category_colors[$key] ?? (['bireysel'=>'#EAF2FF','salon'=>'#EAF8F0','kurumsal'=>'#FFF3E6'][$key] ?? '#F1F5F9')); ?>" aria-label="<?php echo esc_attr($label); ?> satır rengi"></td>
                   <td><code><?php echo esc_html($key); ?></code></td>
                   <td><label><input type="checkbox" name="categories[<?php echo esc_attr($key); ?>][active]" value="1" checked> Aktif</label></td>
                   <td><select name="categories[<?php echo esc_attr($key); ?>][replacement]"><option value="">Aktifse gerekmez</option><?php foreach ($categories as $target => $target_category) : if ($target !== $key) : $target_label = is_array($target_category) ? ($target_category['label'] ?? $target) : $target_category; ?><option value="<?php echo esc_attr($target); ?>"><?php echo esc_html($target_label); ?></option><?php endif; endforeach; ?></select></td>
