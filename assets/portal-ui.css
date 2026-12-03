@@ -883,3 +883,27 @@ html,body.pano-portal-body{width:100%;max-width:100%;overflow-x:hidden}
   width:33px!important;min-width:33px!important;height:33px!important;min-height:33px!important;border-radius:10px!important;
  }
 }
+
+
+/* Desktop only: align edit/delete actions to the far right of the category cell.
+   Mobile layout remains governed exclusively by the existing max-width:650px rules. */
+@media(min-width:651px){
+ #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(1){
+  text-align:left!important;
+  white-space:normal!important;
+ }
+ #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(1) .pano-category-info{
+  display:inline-flex!important;
+  vertical-align:middle!important;
+  max-width:calc(100% - 100px)!important;
+ }
+ #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(1) .pano-row-actions{
+  display:inline-flex!important;
+  float:right!important;
+  align-items:center!important;
+  justify-content:flex-end!important;
+  gap:8px!important;
+  margin:0 0 0 12px!important;
+  white-space:nowrap!important;
+ }
+}
