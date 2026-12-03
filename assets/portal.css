@@ -26,3 +26,24 @@
 .pano-table tr.pano-job-category-row{background:var(--pano-category-row-color,#f5f7fa)}.pano-table tr.pano-job-category-row:hover{filter:brightness(.985)}.pano-whatsapp-link{display:inline-flex;align-items:center;margin:5px 3px 0 0;padding:4px 7px;border-radius:7px;background:#e8f7ee;color:#147a43;font-size:11px;font-weight:700;text-decoration:none;white-space:nowrap}.pano-whatsapp-link:hover{background:#d5f0df;color:#0c6032}.pano-category-color-settings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.pano-category-color-settings label{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px solid var(--pano-line);border-radius:10px}.pano-category-color-settings input[type=color]{width:52px;height:38px;padding:2px;border:1px solid #dce3ec;border-radius:8px;background:#fff}@media(max-width:650px){.pano-category-color-settings{grid-template-columns:1fr}}
 
 .pano-wa-icon{font-size:13px;line-height:1}
+
+
+/* Desktop-first two/three-column job entry and edit forms */
+@media(min-width:1101px){
+  .pano-job-fields{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:18px;row-gap:14px}
+  .pano-job-edit-form{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:18px;row-gap:14px}
+  .pano-job-edit-form>.pano-job-edit-notes{grid-column:1/-1}
+  .pano-job-edit-form>.pano-job-pricing{grid-column:1/-1}
+  .pano-job-edit-form>.pano-payment-summary{grid-column:1/-1}
+}
+@media(min-width:601px) and (max-width:1100px){
+  .pano-job-fields,.pano-job-edit-form{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pano-job-pricing .pano-shoot-type-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pano-job-edit-form>.pano-job-edit-notes,.pano-job-edit-form>.pano-job-pricing,
+  .pano-job-edit-form>h3,.pano-job-edit-form>.pano-form-feedback,
+  .pano-job-edit-form>.pano-primary-button{grid-column:1/-1}
+}
+@media(max-width:600px){
+  .pano-job-fields,.pano-job-edit-form{grid-template-columns:minmax(0,1fr)}
+  .pano-job-edit-form>.pano-job-edit-notes,.pano-job-edit-form>.pano-job-pricing{grid-column:1}
+}
