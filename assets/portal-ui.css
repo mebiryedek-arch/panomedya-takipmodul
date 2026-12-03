@@ -440,7 +440,7 @@ html,body.pano-portal-body{width:100%;max-width:100%;overflow-x:hidden}
 /* Refined mobile job cards: balanced alignment, clear typography and restrained contrast. */
 @media(max-width:650px){
  #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row{
-  grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+  grid-template-columns:minmax(0,3fr) minmax(0,2fr)!important;
   column-gap:12px!important;
   row-gap:4px!important;
  }
