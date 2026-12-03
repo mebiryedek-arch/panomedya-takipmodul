@@ -21,7 +21,7 @@ final class PanoMedya_Admin {
 
     public static function assets(string $hook): void {
         $page = sanitize_key(wp_unslash($_GET['page'] ?? ''));
-        if (!in_array($page, ['panomedya', 'pano-app-users', 'pano-shoot-types'], true)) return;
+        if (!in_array($page, ['panomedya', 'pano-app-users', 'pano-shoot-types', 'pano-job-categories'], true)) return;
         wp_enqueue_style('panomedya-admin', PANO_MEDYA_URL . 'assets/admin.css', [], PANO_MEDYA_VERSION);
         if ($page === 'panomedya') return;
         if ($page === 'pano-shoot-types') {
