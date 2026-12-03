@@ -437,36 +437,57 @@ html,body.pano-portal-body{width:100%;max-width:100%;overflow-x:hidden}
  }
 }
 
-
-/* Mobile job cards: keep two equal information columns and align status + actions at the right. */
+/* Refined mobile job cards: balanced alignment, clear typography and restrained contrast. */
 @media(max-width:650px){
  #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row{
-  grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto!important;
-  column-gap:7px!important;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+  column-gap:12px!important;
+  row-gap:8px!important;
+ }
+ #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td{
+  min-width:0!important;color:#263449!important;font-size:12px!important;
+  line-height:1.45!important;font-weight:500!important;
+ }
+ #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:before{
+  color:#68778b!important;font-size:9px!important;font-weight:700!important;
+  letter-spacing:.45px!important;margin-bottom:3px!important;
  }
  #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(7){
-  grid-column:2!important;grid-row:4!important;justify-self:end!important;
-  display:flex!important;align-items:center!important;justify-content:flex-end!important;
-  gap:4px!important;width:100%!important;min-width:0!important;padding:5px 0!important;
+  grid-column:1!important;grid-row:4!important;
+  display:flex!important;align-items:center!important;justify-content:flex-start!important;
+  gap:0!important;padding:5px 0!important;min-height:40px!important;
  }
  #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(7):before{
-  content:"DURUM:";display:inline!important;flex:0 0 auto;margin:0!important;
-  font-size:8px!important;letter-spacing:0!important;
+  content:none!important;display:none!important;
  }
  #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(7) .pano-job-status{
-  flex:1 1 95px!important;width:95px!important;min-width:0!important;max-width:110px!important;
-  height:31px!important;min-height:31px!important;padding:3px 4px!important;font-size:9px!important;
+  display:block!important;width:100%!important;max-width:158px!important;min-width:0!important;
+  height:34px!important;min-height:34px!important;padding:5px 10px!important;
+  border:1px solid #cbd5e1!important;border-radius:9px!important;
+  background:#fff!important;color:#243247!important;
+  font-size:11px!important;font-weight:650!important;line-height:1.2!important;
+  box-shadow:0 1px 2px rgba(15,23,42,.05)!important;
  }
  #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(8){
-  grid-column:3!important;grid-row:4!important;justify-self:end!important;
+  grid-column:2!important;grid-row:4!important;align-self:center!important;
   display:flex!important;align-items:center!important;justify-content:flex-end!important;
-  width:auto!important;padding:5px 0!important;border:0!important;
+  min-height:40px!important;padding:5px 0!important;border:0!important;
  }
  #pano-jobs-list-view .pano-row-actions{
-  flex-direction:row!important;align-items:center!important;justify-content:flex-end!important;gap:4px!important;margin:0!important;
+  display:flex!important;flex-direction:row!important;align-items:center!important;
+  justify-content:flex-end!important;gap:7px!important;margin:0!important;
  }
  #pano-jobs-list-view .pano-job-edit,#pano-jobs-list-view .pano-job-delete{
-  flex:0 0 29px!important;width:29px!important;min-width:29px!important;
-  height:29px!important;min-height:29px!important;
+  flex:0 0 32px!important;width:32px!important;min-width:32px!important;
+  height:32px!important;min-height:32px!important;padding:0!important;
+  border:1px solid #dbe3ed!important;border-radius:9px!important;
+  background:#f8fafc!important;color:#334155!important;
+  box-shadow:0 1px 2px rgba(15,23,42,.04)!important;
+ }
+ #pano-jobs-list-view .pano-job-edit:active,#pano-jobs-list-view .pano-job-delete:active{
+  background:#eaf0f7!important;
+ }
+ #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(1) .pano-pill{
+  font-weight:700!important;color:#26364d!important;
  }
 }
