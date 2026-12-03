@@ -397,9 +397,9 @@ html,body.pano-portal-body{width:100%;max-width:100%;overflow-x:hidden}
  #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(4){grid-column:2!important;grid-row:2!important}
  #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(4):before{content:"ÇEKİM TÜRÜ"}
  #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(5){grid-column:1!important;grid-row:3!important;display:block!important}
- #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(5):before{content:"TEL 1"}
+ #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(5):before{content:"☎";display:inline-block!important;margin:0 6px 0 0!important;font-size:14px!important;line-height:1!important;color:#52657d!important;vertical-align:middle!important}
  #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(6){grid-column:2!important;grid-row:3!important;display:block!important}
- #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(6):before{content:"TEL 2"}
+ #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(6):before{content:"☎";display:inline-block!important;margin:0 6px 0 0!important;font-size:14px!important;line-height:1!important;color:#52657d!important;vertical-align:middle!important}
  #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(5) .pano-whatsapp-link,
  #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(6) .pano-whatsapp-link{margin-left:5px}
  #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(7){grid-column:1!important;grid-row:4!important;align-self:center}
