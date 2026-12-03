@@ -840,3 +840,46 @@ html,body.pano-portal-body{width:100%;max-width:100%;overflow-x:hidden}
   padding-bottom:9px!important;
  }
 }
+
+
+/* Refined edit/delete icons in their new category cell location. */
+#pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(1) .pano-row-actions{
+ display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:8px!important;
+}
+#pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(1) .pano-job-edit,
+#pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(1) .pano-job-delete{
+ display:inline-grid!important;place-items:center!important;
+ width:36px!important;min-width:36px!important;height:36px!important;min-height:36px!important;
+ padding:0!important;border-radius:11px!important;
+ transition:transform .18s ease,background .18s ease,border-color .18s ease,box-shadow .18s ease!important;
+}
+#pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(1) .pano-job-edit{
+ color:#3569a6!important;background:linear-gradient(145deg,#f5f9ff,#eaf2fc)!important;
+ border:1px solid #d8e5f5!important;box-shadow:0 2px 6px rgba(49,95,157,.08)!important;
+}
+#pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(1) .pano-job-delete{
+ color:#bd5965!important;background:linear-gradient(145deg,#fffafa,#fff0f1)!important;
+ border:1px solid #f1dadd!important;box-shadow:0 2px 6px rgba(189,89,101,.07)!important;
+}
+#pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(1) .pano-job-edit svg,
+#pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(1) .pano-job-delete svg{
+ display:block!important;width:17px!important;height:17px!important;
+ fill:none!important;stroke:currentColor!important;stroke-width:1.9!important;
+ stroke-linecap:round!important;stroke-linejoin:round!important;
+}
+#pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(1) .pano-job-edit:hover{
+ background:#e5effc!important;border-color:#bfd3ed!important;box-shadow:0 4px 10px rgba(49,95,157,.14)!important;transform:translateY(-1px);
+}
+#pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(1) .pano-job-delete:hover{
+ background:#ffe9eb!important;border-color:#e9c4ca!important;box-shadow:0 4px 10px rgba(189,89,101,.12)!important;transform:translateY(-1px);
+}
+#pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(1) .pano-job-edit:active,
+#pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(1) .pano-job-delete:active{
+ transform:scale(.96);
+}
+@media(max-width:650px){
+ #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(1) .pano-job-edit,
+ #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(1) .pano-job-delete{
+  width:33px!important;min-width:33px!important;height:33px!important;min-height:33px!important;border-radius:10px!important;
+ }
+}
