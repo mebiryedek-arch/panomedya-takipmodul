@@ -383,6 +383,7 @@ final class PanoMedya_Admin {
         $url = esc_url_raw(wp_unslash($_POST['app_icon_url'] ?? ''));
         if ($url && !wp_attachment_is_image(attachment_url_to_postid($url))) wp_die('Lütfen medya kütüphanesinden bir görsel seçin.');
         update_option('pano_app_icon_url', $url);
+        flush_rewrite_rules();
         wp_safe_redirect(admin_url('admin.php?page=pano-app-settings&updated=1'));
         exit;
     }
