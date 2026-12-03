@@ -90,3 +90,6 @@
 .pano-month-event{background:color-mix(in srgb,var(--pano-event-color,#4778B8) 17%,white)!important;border-left:3px solid var(--pano-event-color,#4778B8)!important}
 @media(max-width:1100px){.pano-tech-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:782px){.pano-control-wrap,.pano-types-wrap{margin:14px 10px 0 0}.pano-control-hero,.pano-types-hero{padding:23px 19px;border-radius:16px}.pano-control-hero h1,.pano-types-hero h1{font-size:24px}.pano-control-hero>.dashicons,.pano-types-hero>.dashicons{width:54px;height:54px;font-size:28px}.pano-control-section,.pano-types-panel{padding:16px}.pano-control-menu-grid{grid-template-columns:1fr}.pano-tech-grid{grid-template-columns:1fr 1fr}.pano-tech-grid .pano-tech-wide{grid-column:span 2}.pano-types-actions{flex-direction:column}.pano-types-actions .button{justify-content:center;width:100%}.pano-types-table{min-width:680px}}
+
+/* Job category color controls */
+.wrap table input[type=color]{width:58px;height:34px;padding:2px;border:1px solid #c3c4c7;border-radius:6px;cursor:pointer;vertical-align:middle}.wrap table td{vertical-align:middle}
