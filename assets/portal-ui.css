@@ -164,3 +164,55 @@ html,body.pano-portal-body{width:100%;max-width:100%;overflow-x:hidden}
  #pano-jobs-list-view .pano-table tbody td{font-size:11px}
  #pano-jobs-list-view .pano-table tbody td:nth-child(3)>strong{font-size:13px}
 }
+
+
+/* Responsive monthly calendar and interactive shoot-type color legend. */
+.pano-month-grid{min-width:0;grid-template-columns:repeat(7,minmax(0,1fr))}
+.pano-month-day{min-width:0;overflow:hidden}
+.pano-month-legend{justify-content:space-between;flex-wrap:wrap}
+.pano-month-legend-types{display:flex;align-items:center;gap:9px;flex-wrap:wrap;min-width:0}
+.pano-type-legend{display:inline-flex;align-items:center;gap:7px;min-width:0;padding:4px 9px 4px 4px;border:1px solid #e4eaf2;border-radius:999px;background:#fff;color:#40516a;cursor:pointer;font:600 11px inherit;transition:transform .16s,box-shadow .16s,border-color .16s}
+.pano-type-legend:hover,.pano-type-legend:focus-visible{transform:translateY(-1px);border-color:var(--pano-type-color);box-shadow:0 3px 12px rgba(24,39,75,.12);outline:none}
+.pano-type-legend>span{display:grid;place-items:center;width:27px;height:27px;flex:0 0 27px;border-radius:50%;background:var(--pano-type-color);color:#fff;font-size:12px;font-weight:850;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+.pano-type-legend>b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pano-month-legend .pano-holiday-legend{display:flex;align-items:center;gap:7px}
+.pano-month-legend .pano-holiday-legend i{display:inline-block;width:9px;height:9px;border-radius:3px;background:#d97757}
+.pano-calendar-detail-modal{z-index:1000}
+.pano-calendar-detail-modal .pano-modal-card{display:block;width:min(620px,calc(100vw - 28px));max-height:min(82vh,760px);overflow:auto;padding:25px}
+.pano-calendar-detail-kicker{display:block;margin-bottom:7px;color:#718096;font-size:9px;font-weight:850;letter-spacing:1.2px}
+.pano-calendar-detail-modal h3{margin:0 35px 7px 0;color:#1e3553;font-size:22px}
+.pano-calendar-detail-summary{margin:0 0 18px;color:#718096;font-size:12px}
+.pano-calendar-detail-list{display:grid;gap:9px}
+.pano-calendar-detail-job{padding:12px 14px;border:1px solid #e7edf4;border-radius:11px;background:#fbfcfe}
+.pano-calendar-detail-job>div{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.pano-calendar-detail-job strong{color:#263b58;font-size:13px}
+.pano-calendar-detail-job span,.pano-calendar-detail-job small{color:#718096;font-size:11px}
+.pano-calendar-detail-job p{margin:6px 0 3px;color:#52647d;font-size:11px}
+.pano-calendar-detail-job small{display:block;margin-top:3px;overflow-wrap:anywhere}
+@media(max-width:650px){
+ .pano-month-scroll{width:100%;max-width:100%;overflow:hidden}
+ .pano-month-grid{width:100%;min-width:0;grid-template-columns:repeat(7,minmax(0,1fr))}
+ .pano-month-weekday{padding:8px 1px;font-size:9px;letter-spacing:0}
+ .pano-month-day{min-height:76px;height:auto;padding:4px 2px;border-right:1px solid #edf0f4}
+ .pano-month-day-head{display:flex;flex-direction:column;justify-content:flex-start;gap:2px;margin-bottom:3px}
+ .pano-month-day-number{width:22px;height:22px;font-size:10px}
+ .pano-month-day-count{font-size:8px;padding:1px 3px;white-space:normal;text-align:center}
+ .pano-month-events{gap:2px;align-items:center}
+ .pano-month-event{display:flex;align-items:center;justify-content:center;width:100%;min-height:17px;padding:1px;border:0;border-radius:5px;background:color-mix(in srgb,var(--pano-event-color,#4778B8) 13%,white);border-left:0}
+ .pano-month-event-time{font-size:8px;line-height:1.1;color:var(--pano-event-color,#315f9d)}
+ .pano-month-event-title{display:none}
+ .pano-month-events>small{font-size:8px;line-height:1.1}
+ .pano-month-legend{padding:10px 4px;gap:9px}
+ .pano-month-legend-types{gap:6px}
+ .pano-type-legend{gap:5px;padding:3px 7px 3px 3px;font-size:10px}
+ .pano-type-legend>span{width:25px;height:25px;flex-basis:25px}
+ .pano-calendar-detail-modal{padding:7px}
+ .pano-calendar-detail-modal .pano-modal-card{width:calc(100vw - 14px);max-height:84vh;padding:19px 14px}
+ .pano-calendar-detail-job>div{flex-direction:column;gap:3px}
+}
+@media(max-width:370px){
+ .pano-month-day{min-height:68px;padding:3px 1px}
+ .pano-month-day-number{width:20px;height:20px;font-size:9px}
+ .pano-month-weekday{font-size:8px}
+ .pano-type-legend>b{max-width:82px}
+}
