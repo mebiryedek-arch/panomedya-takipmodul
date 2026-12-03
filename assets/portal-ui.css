@@ -461,8 +461,8 @@ html,body.pano-portal-body{width:100%;max-width:100%;overflow-x:hidden}
   content:none!important;display:none!important;
  }
  #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(7) .pano-job-status{
-  display:block!important;width:100%!important;max-width:158px!important;min-width:0!important;
-  height:34px!important;min-height:34px!important;padding:5px 10px!important;
+  display:block!important;width:100%!important;max-width:none!important;min-width:0!important;
+  height:35px!important;min-height:35px!important;padding:5px 8px!important;
   border:1px solid #cbd5e1!important;border-radius:9px!important;
   background:#fff!important;color:#243247!important;
   font-size:11px!important;font-weight:650!important;line-height:1.2!important;
