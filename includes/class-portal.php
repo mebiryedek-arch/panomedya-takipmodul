@@ -146,7 +146,7 @@ final class PanoMedya_Portal {
         }
 
         wp_enqueue_style('pano-portal', PANO_MEDYA_URL . 'assets/portal.css', [], PANO_MEDYA_VERSION);
-        wp_enqueue_style('pano-portal-ui', PANO_MEDYA_URL . 'assets/portal-ui.css', ['pano-portal'], PANO_MEDYA_VERSION . '-mobile-phone-align-15');
+        wp_enqueue_style('pano-portal-ui', PANO_MEDYA_URL . 'assets/portal-ui.css', ['pano-portal'], PANO_MEDYA_VERSION . '-mobile-phone-align-16');
 
         if (!is_user_logged_in()) {
             self::render_login();
@@ -156,7 +156,7 @@ final class PanoMedya_Portal {
             wp_die(esc_html__('Bu uygulamaya erişim yetkiniz bulunmuyor.', 'panomedya'), esc_html__('Erişim engellendi', 'panomedya'), ['response' => 403]);
         }
 
-        wp_enqueue_script('pano-portal', PANO_MEDYA_URL . 'assets/portal.js', [], PANO_MEDYA_VERSION . '-date-format-month-weekday-time-1-compact-wa-icons-1', true);
+        wp_enqueue_script('pano-portal', PANO_MEDYA_URL . 'assets/portal.js', [], PANO_MEDYA_VERSION . '-date-format-month-weekday-time-1-compact-wa-icons-1-shoot-kind-1', true);
         wp_localize_script('pano-portal', 'PanoPortal', [
             'api' => esc_url_raw(rest_url('panomedya/v1/')),
             'nonce' => wp_create_nonce('wp_rest'),
