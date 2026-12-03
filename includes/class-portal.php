@@ -192,7 +192,7 @@ final class PanoMedya_Portal {
             <a href="#jobs" data-page="jobs" title="İş Kayıtları"><span>▤</span><b>İş Kayıtları</b></a>
             <a href="#clients" data-page="clients" title="Müşteriler"><span>♙</span><b>Müşteriler</b></a>
             <a href="#new-job" data-page="new-job" title="Yeni İş Ekle"><span>＋</span><b>Yeni İş Ekle</b></a>
-            <a href="#businesses" data-page="businesses" title="Salon İşletmeleri"><span>⌂</span><b>Salon İşletmeleri</b></a>
+
             <a href="#crews" data-page="crews" title="Çekim Ekipleri"><span>♧</span><b>Çekim Ekipleri</b></a>
             <a href="#accounts" data-page="accounts" title="Cari Hesaplar"><span>₺</span><b>Cari Hesaplar</b></a>
             <a href="#reports" data-page="reports" title="Raporlar"><span>▥</span><b>Raporlar</b></a>
