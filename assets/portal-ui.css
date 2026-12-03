@@ -895,7 +895,7 @@ html,body.pano-portal-body{width:100%;max-width:100%;overflow-x:hidden}
  #pano-jobs-list-view .pano-table thead tr,
  #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row{
   display:grid!important;
-  grid-template-columns:1.05fr 1.35fr 1.15fr 1fr 1fr 1.05fr 1.15fr!important;
+  grid-template-columns:1.05fr 1.25fr 1.05fr .9fr .9fr 1fr 1.85fr!important;
   align-items:stretch!important;
  }
  #pano-jobs-list-view .pano-table thead th,
