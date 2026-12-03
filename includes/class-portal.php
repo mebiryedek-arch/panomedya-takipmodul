@@ -146,7 +146,7 @@ final class PanoMedya_Portal {
         }
 
         wp_enqueue_style('pano-portal', PANO_MEDYA_URL . 'assets/portal.css', [], PANO_MEDYA_VERSION);
-        wp_enqueue_style('pano-portal-ui', PANO_MEDYA_URL . 'assets/portal-ui.css', ['pano-portal'], PANO_MEDYA_VERSION . '-mobile-status-inline-right-5');
+        wp_enqueue_style('pano-portal-ui', PANO_MEDYA_URL . 'assets/portal-ui.css', ['pano-portal'], PANO_MEDYA_VERSION . '-mobile-refined-6');
 
         if (!is_user_logged_in()) {
             self::render_login();
