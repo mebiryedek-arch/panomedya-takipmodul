@@ -322,3 +322,31 @@ html,body.pano-portal-body{width:100%;max-width:100%;overflow-x:hidden}
  .pano-month-day-number{width:20px!important;height:20px!important;font-size:9px!important}
  .pano-month-weekday{font-size:7px!important}
 }
+
+/* Mobile job cards: paired information and a vertical action rail */
+@media(max-width:650px){
+ #pano-jobs-list-view .pano-table tbody tr{position:relative;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 42px!important;column-gap:10px!important;padding:12px 10px 12px 13px!important}
+ #pano-jobs-list-view .pano-table tbody td{grid-column:auto!important;min-width:0}
+ #pano-jobs-list-view .pano-table tbody td:nth-child(1){grid-column:1!important;grid-row:1!important;padding:5px 0 9px!important;border:0!important}
+ #pano-jobs-list-view .pano-table tbody td:nth-child(1):before{content:"TARİH"}
+ #pano-jobs-list-view .pano-table tbody td:nth-child(2){grid-column:2!important;grid-row:1!important;padding:5px 0 9px!important;border:0!important}
+ #pano-jobs-list-view .pano-table tbody td:nth-child(2):before{content:"MÜŞTERİ / İŞ"}
+ #pano-jobs-list-view .pano-table tbody td:nth-child(3){grid-column:1!important;grid-row:2!important;padding:9px 0!important;border-top:1px solid #edf1f6!important}
+ #pano-jobs-list-view .pano-table tbody td:nth-child(3):before{content:"KATEGORİ"}
+ #pano-jobs-list-view .pano-table tbody td:nth-child(4){grid-column:2!important;grid-row:2!important;padding:9px 0!important;border-top:1px solid #edf1f6!important}
+ #pano-jobs-list-view .pano-table tbody td:nth-child(4):before{content:"ÇEKİM TÜRÜ"}
+ #pano-jobs-list-view .pano-table tbody td:nth-child(5){grid-column:1!important;grid-row:3!important;padding:9px 0!important;border-top:1px solid #edf1f6!important}
+ #pano-jobs-list-view .pano-table tbody td:nth-child(5):before{content:"TELEFON 1"}
+ #pano-jobs-list-view .pano-table tbody td:nth-child(6){grid-column:2!important;grid-row:3!important;padding:9px 0!important;border-top:1px solid #edf1f6!important}
+ #pano-jobs-list-view .pano-table tbody td:nth-child(6):before{content:"TELEFON 2"}
+ #pano-jobs-list-view .pano-table tbody td:nth-child(7){grid-column:1/3!important;grid-row:4!important;padding:9px 0!important;border-top:1px solid #edf1f6!important}
+ #pano-jobs-list-view .pano-table tbody td:nth-child(7):before{content:"İŞ DURUMU"}
+ #pano-jobs-list-view .pano-table tbody td:nth-child(8){grid-column:3!important;grid-row:1/5!important;align-self:stretch;justify-content:center;align-items:center;padding:5px 0 5px 7px!important;border-left:1px solid #edf1f6!important}
+ #pano-jobs-list-view .pano-table tbody td:nth-child(8):before{display:none;content:""}
+ #pano-jobs-list-view .pano-row-actions{display:flex;flex-direction:column;flex-wrap:nowrap;gap:9px;width:100%;margin:0}
+ #pano-jobs-list-view .pano-job-edit,#pano-jobs-list-view .pano-job-delete{flex:0 0 36px;width:36px;min-width:36px;height:36px;min-height:36px;display:grid;place-items:center;padding:0!important;border-radius:10px;font-size:19px;line-height:1}
+ #pano-jobs-list-view .pano-job-edit{background:#f2f6fc;color:#315f9d;border-color:#dce6f2}
+ #pano-jobs-list-view .pano-job-delete{background:#fff7f7;color:#a34343;border-color:#f0dada}
+ #pano-jobs-list-view .pano-table tbody tr>td[colspan]{grid-column:1/-1!important;grid-row:auto!important}
+}
+.pano-date-weekday{display:block;min-height:14px;margin-top:4px;color:#315f9d;font-size:11px;font-weight:650;text-transform:capitalize}
