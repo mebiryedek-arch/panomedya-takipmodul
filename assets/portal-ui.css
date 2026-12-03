@@ -379,3 +379,34 @@ html,body.pano-portal-body{width:100%;max-width:100%;overflow-x:hidden}
  #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:first-child{background:linear-gradient(to right,var(--pano-category-row-color,#eef3f9)) left center/5px 100% no-repeat!important}
  #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:first-child .pano-pill{background:transparent!important;border-color:transparent!important}
 }
+
+
+/* Compact mobile job cards: paired fields, inline WhatsApp icon and short action row. */
+.pano-whatsapp-link{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;color:#16a34a;text-decoration:none}
+.pano-wa-svg{display:block;width:17px;height:17px;flex:0 0 17px}
+@media(max-width:650px){
+ #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;column-gap:12px!important;padding:9px 11px!important}
+ #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td{min-width:0;padding:5px 0!important;border:0!important;font-size:11px!important;line-height:1.25!important}
+ #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:before{margin-bottom:3px;font-size:8px!important;letter-spacing:.45px!important}
+ #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(1){grid-column:1!important;grid-row:1!important}
+ #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(1):before{content:"TARİH"}
+ #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(2){grid-column:2!important;grid-row:1!important}
+ #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(2):before{content:"KATEGORİ"}
+ #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(3){grid-column:1!important;grid-row:2!important}
+ #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(3):before{content:"MÜŞTERİ ADI"}
+ #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(4){grid-column:2!important;grid-row:2!important}
+ #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(4):before{content:"ÇEKİM TÜRÜ"}
+ #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(5){grid-column:1!important;grid-row:3!important;display:block!important}
+ #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(5):before{content:"TEL 1"}
+ #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(6){grid-column:2!important;grid-row:3!important;display:block!important}
+ #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(6):before{content:"TEL 2"}
+ #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(5) .pano-whatsapp-link,
+ #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(6) .pano-whatsapp-link{margin-left:5px}
+ #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(7){grid-column:1!important;grid-row:4!important;align-self:center}
+ #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(7):before{content:"İŞİN DURUMU"}
+ #pano-jobs-list-view .pano-table tbody tr.pano-job-category-row>td:nth-child(8){grid-column:2!important;grid-row:4!important;align-self:center;display:flex!important;align-items:center!important;justify-content:flex-end!important;padding:5px 0!important;border:0!important}
+ #pano-jobs-list-view .pano-job-status{min-height:32px!important;height:32px!important;padding:4px 7px!important;font-size:10px!important}
+ #pano-jobs-list-view .pano-row-actions{flex-direction:row!important;justify-content:flex-end;gap:6px!important;margin:0!important}
+ #pano-jobs-list-view .pano-job-edit,#pano-jobs-list-view .pano-job-delete{flex:0 0 31px!important;width:31px!important;min-width:31px!important;height:31px!important;min-height:31px!important;padding:0!important;border-radius:8px!important;font-size:16px!important}
+ #pano-jobs-list-view .pano-wa-svg{width:16px;height:16px;flex-basis:16px}
+}
