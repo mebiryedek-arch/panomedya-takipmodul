@@ -35,7 +35,7 @@ root.querySelectorAll('.pano-job-detail').forEach(btn=>btn.addEventListener('cli
  const job=jobs.find(x=>Number(x.id)===Number(btn.dataset.id));if(!job)return;
  detailModal.hidden=false;detailContent.innerHTML='<p class="pano-loading">Kapora ve ödeme hareketleri yükleniyor…</p>';
  try{
-  const allPayments=await api('job-payments');
+  const allPayments=await api('jobs/'+Number(job.id)+'/payments');
   const payments=allPayments.filter(p=>Number(p.job_id)===Number(job.id));
   const received=payments.reduce((sum,p)=>sum+(p.payment_type==='refund'?-Number(p.amount):Number(p.amount)),0);
   const total=Math.max(0,Number(job.net_total??(Number(job.agreed_fee||0)-Number(job.discount_amount||0))));
