@@ -32,6 +32,11 @@ final class PanoMedya_REST {
             ['methods' => WP_REST_Server::EDITABLE, 'callback' => [self::class, 'update_job'], 'permission_callback' => [self::class, 'can_manage_jobs']],
             ['methods' => WP_REST_Server::DELETABLE, 'callback' => [self::class, 'delete_job'], 'permission_callback' => [self::class, 'can_manage_jobs']],
         ]);
+        register_rest_route('panomedya/v1', '/jobs/(?P<id>\\d+)/payments', [
+            'methods' => WP_REST_Server::READABLE,
+            'callback' => [self::class, 'list_job_payments_for_job'],
+            'permission_callback' => [self::class, 'can_manage_jobs'],
+        ]);
         register_rest_route('panomedya/v1', '/calendar', ['methods' => WP_REST_Server::READABLE, 'callback' => [self::class, 'calendar'], 'permission_callback' => [self::class, 'can_manage_jobs'], 'args' => ['from' => ['required' => true, 'type' => 'string'], 'to' => ['required' => true, 'type' => 'string']]]);
         register_rest_route('panomedya/v1', '/job-payments', [
             ['methods' => WP_REST_Server::READABLE, 'callback' => [self::class, 'list_job_payments'], 'permission_callback' => [self::class, 'can_manage_finance']],
@@ -277,6 +282,19 @@ final class PanoMedya_REST {
         if (!$deleted) { $wpdb->query('ROLLBACK'); return new WP_REST_Response(['message'=>'İş silinemedi.'],500); }
         $wpdb->query('COMMIT');
         return rest_ensure_response(['id'=>$job_id,'message'=>'İş kaydı silindi.']);
+    }
+
+    public static function list_job_payments_for_job(WP_REST_Request $request): WP_REST_Response {
+        global $wpdb;
+        $job_id = absint($request->get_param('id'));
+        if (!$job_id) return new WP_REST_Response(['message'=>'Geçersiz iş kaydı.'],400);
+        $exists = $wpdb->get_var($wpdb->prepare("SELECT id FROM " . self::table('jobs') . " WHERE id=%d", $job_id));
+        if (!$exists) return new WP_REST_Response(['message'=>'İş kaydı bulunamadı.'],404);
+        $rows = $wpdb->get_results($wpdb->prepare(
+            "SELECT id,job_id,payment_type,amount,payment_date,method,description FROM " . self::table('job_payments') . " WHERE job_id=%d ORDER BY payment_date DESC,id DESC",
+            $job_id
+        ), ARRAY_A);
+        return rest_ensure_response($rows ?: []);
     }
 
     public static function list_job_payments(WP_REST_Request $request): WP_REST_Response {
