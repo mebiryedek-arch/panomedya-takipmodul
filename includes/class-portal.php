@@ -146,7 +146,7 @@ final class PanoMedya_Portal {
         }
 
         wp_enqueue_style('pano-portal', PANO_MEDYA_URL . 'assets/portal.css', [], PANO_MEDYA_VERSION);
-        wp_enqueue_style('pano-portal-ui', PANO_MEDYA_URL . 'assets/portal-ui.css', ['pano-portal'], PANO_MEDYA_VERSION . '-unal-medya-branding-1');
+        wp_enqueue_style('pano-portal-ui', PANO_MEDYA_URL . 'assets/portal-ui.css', ['pano-portal'], PANO_MEDYA_VERSION . '-bulk-calendar-1-unal-brand-2');
 
         if (!is_user_logged_in()) {
             self::render_login();
