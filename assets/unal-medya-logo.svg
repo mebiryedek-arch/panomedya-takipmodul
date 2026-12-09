@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 250" role="img" aria-labelledby="title desc">
+<title id="title">Ünal Medya</title><desc id="desc">Lacivert ve gümüş kamera simgesi ve Ünal Medya yazısı</desc>
+<defs><linearGradient id="navy" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#174b7d"/><stop offset="1" stop-color="#071a36"/></linearGradient><linearGradient id="silver" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#eef2f6"/><stop offset=".5" stop-color="#9ba8b8"/><stop offset="1" stop-color="#5e6b7b"/></linearGradient></defs>
+<g transform="translate(12 22)">
+<rect x="12" y="42" width="190" height="150" rx="30" fill="url(#navy)"/>
+<path d="M48 42V27a18 18 0 0 1 18-18h82a18 18 0 0 1 18 18v15" fill="url(#silver)" stroke="#8c9aaa" stroke-width="5"/>
+<rect x="40" y="55" width="136" height="124" rx="22" fill="#f8fafc" stroke="url(#silver)" stroke-width="7"/>
+<path d="M91 83q-9-5-9 7v55q0 12 10 7l47-28q10-6 0-12z" fill="url(#navy)"/>
+<path d="M202 75l54-30q12-7 12 8v104q0 15-13 8l-53-31z" fill="url(#silver)" stroke="#718093" stroke-width="5" stroke-linejoin="round"/>
+</g>
+<path d="M305 35v180" stroke="url(#silver)" stroke-width="5"/>
+<text x="350" y="150" font-family="Arial, Helvetica, sans-serif" font-size="104" font-weight="750" letter-spacing="-4" fill="#102b4d">Ünal</text>
+<text x="565" y="150" font-family="Arial, Helvetica, sans-serif" font-size="104" font-weight="750" letter-spacing="-4" fill="#667487">Medya</text>
+<path d="M355 190Q640 128 940 190" fill="none" stroke="url(#navy)" stroke-width="5" stroke-linecap="round"/>
+</svg>
