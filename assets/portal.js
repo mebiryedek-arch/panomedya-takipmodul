@@ -47,18 +47,18 @@ const downloadJobCalendar=job=>{
 $('#pano-job-add-calendar').addEventListener('click',()=>{if(activeCalendarJob)downloadJobCalendar(activeCalendarJob)});
 
 const downloadAllJobsCalendar=()=>{
- const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\\.\\d{3}/,'');
+ const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
  const events=jobs.map(job=>{
   const start=toIcsDate(job.starts_at);if(!start)return '';
   let end=toIcsDate(job.ends_at);
   if(!end){const d=new Date(String(job.starts_at).replace(' ','T'));if(!Number.isNaN(d.getTime())){d.setHours(d.getHours()+4);const pad=n=>String(n).padStart(2,'0');end=d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'T'+pad(d.getHours())+pad(d.getMinutes())+pad(d.getSeconds())}}
   const person=job.couple_name||job.contact_person||job.company_name||job.client_name||'';
-  const description=['PanoMedya çekim kaydı','İş: '+(job.title||''),person?'Müşteri / İlgili: '+person:'',job.tel1?'Telefon 1: '+job.tel1:'',job.tel2?'Telefon 2: '+job.tel2:'',job.notes?'Notlar: '+job.notes:'','Durum: '+(job.status||'')].filter(Boolean).join('\\n');
-  return ['BEGIN:VEVENT','UID:pano-job-'+Number(job.id)+'@panomedya','DTSTAMP:'+stamp,'DTSTART:'+start,'DTEND:'+(end||start),'SUMMARY:'+icsEscape('PanoMedya - '+(job.title||person||'Çekim')),'DESCRIPTION:'+icsEscape(description),'LOCATION:'+icsEscape(job.location||''),'END:VEVENT'].join('\\r\\n');
+  const description=['PanoMedya çekim kaydı','İş: '+(job.title||''),person?'Müşteri / İlgili: '+person:'',job.tel1?'Telefon 1: '+job.tel1:'',job.tel2?'Telefon 2: '+job.tel2:'',job.notes?'Notlar: '+job.notes:'','Durum: '+(job.status||'')].filter(Boolean).join('\n');
+  return ['BEGIN:VEVENT','UID:pano-job-'+Number(job.id)+'@panomedya','DTSTAMP:'+stamp,'DTSTART:'+start,'DTEND:'+(end||start),'SUMMARY:'+icsEscape('PanoMedya - '+(job.title||person||'Çekim')),'DESCRIPTION:'+icsEscape(description),'LOCATION:'+icsEscape(job.location||''),'END:VEVENT'].join('\r\n');
  }).filter(Boolean);
  if(!events.length){alert('Takvime aktarılabilecek tarihli iş kaydı bulunamadı.');return}
  const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//PanoMedya//Toplu Takvim Aktarimi//TR','CALSCALE:GREGORIAN',...events,'END:VCALENDAR'];
- const blob=new Blob(['\\uFEFF'+lines.join('\\r\\n')],{type:'text/calendar;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ const blob=new Blob(['\uFEFF'+lines.join('\r\n')],{type:'text/calendar;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
  a.href=url;a.download='panomedya-tum-isler.ics';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
  alert(events.length+' iş kaydı tek takvim dosyasına aktarıldı.');
 };
