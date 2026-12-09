@@ -119,7 +119,7 @@ final class PanoMedya_Portal {
 <body class="pano-portal-body pano-login-body">
 <main class="pano-login-shell">
     <section class="pano-login-card">
-        <div class="pano-login-brand"><span class="pano-brand-mark">P</span><div><strong>PANO MEDYA</strong><small>OPERASYON MERKEZİ</small></div></div>
+        <div class="pano-login-brand"><img src="<?php echo esc_url(PANO_MEDYA_URL . 'assets/unal-medya-logo.svg'); ?>" alt="Ünal Medya"><small class="pano-partnership">Ünal Medya ve Pano Medya İşbirliği ile</small></div>
         <h1>Tekrar hoş geldiniz</h1>
         <p>Devam etmek için PANO MEDYA kullanıcı bilgilerinizle giriş yapın.</p>
         <?php if ($error) : ?><p class="pano-login-error" role="alert"><?php echo esc_html($error); ?></p><?php endif; ?>
@@ -203,7 +203,7 @@ final class PanoMedya_Portal {
     </aside>
     <div class="pano-mobile-backdrop" id="pano-mobile-backdrop" aria-hidden="true"></div>
     <div class="pano-main">
-        <header class="pano-topbar"><button class="pano-mobile-menu" id="pano-mobile-menu" type="button" aria-label="Menüyü aç" aria-controls="pano-sidebar" aria-expanded="false">☰</button><div><span class="pano-breadcrumb">PANO MEDYA</span><h1 id="pano-page-title">Genel Bakış</h1></div><div class="pano-topbar-right"><span class="pano-date" id="pano-current-date"></span><span class="pano-status-dot">Sistem aktif</span></div></header>
+        <header class="pano-topbar"><button class="pano-mobile-menu" id="pano-mobile-menu" type="button" aria-label="Menüyü aç" aria-controls="pano-sidebar" aria-expanded="false">☰</button><div class="pano-topbar-brand"><img src="<?php echo esc_url(PANO_MEDYA_URL . 'assets/unal-medya-logo.svg'); ?>" alt="Ünal Medya"><small>Ünal Medya ve Pano Medya İşbirliği ile</small><h1 id="pano-page-title">Genel Bakış</h1></div><div class="pano-topbar-right"><span class="pano-date" id="pano-current-date"></span><span class="pano-status-dot">Sistem aktif</span></div></header>
         <main class="pano-content" id="pano-content"><section class="pano-loading">Uygulama hazırlanıyor…</section></main>
         <footer class="pano-footer">PANO MEDYA İş ve Çekim Takip Sistemi <span>v<?php echo esc_html(PANO_MEDYA_VERSION); ?></span></footer>
     </div>
