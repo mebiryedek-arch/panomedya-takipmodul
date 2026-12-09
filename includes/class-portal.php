@@ -176,7 +176,7 @@ final class PanoMedya_Portal {
 <meta name="theme-color" content="#14243d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="manifest" href="<?php echo esc_url(PANO_MEDYA_URL . 'assets/manifest.webmanifest'); ?>">
+<link rel="manifest" href="<?php echo esc_url(PANO_MEDYA_URL . 'assets/manifest.webmanifest?v=unal-medya-icon-1'); ?>">
 <link rel="icon" type="image/svg+xml" href="<?php echo esc_url(PANO_MEDYA_URL . 'assets/pano-icon.svg'); ?>">
 <link rel="apple-touch-icon" href="<?php echo esc_url(PANO_MEDYA_URL . 'assets/pano-icon.svg'); ?>">
 <title><?php echo esc_html__('PANO MEDYA Takip', 'panomedya'); ?></title>
