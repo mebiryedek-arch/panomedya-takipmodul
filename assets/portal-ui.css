@@ -934,3 +934,14 @@ html,body.pano-portal-body{width:100%;max-width:100%;overflow-x:hidden}
   flex:0 0 auto!important;margin-left:auto!important;
  }
 }
+
+
+/* Unal Medya co-branding */
+.pano-login-brand{display:flex;flex-direction:column;align-items:center;gap:9px;margin-bottom:26px}
+.pano-login-brand img{display:block;width:min(100%,310px);height:auto}
+.pano-login-brand .pano-partnership{font-size:11px;letter-spacing:.15px;color:#65758a;text-align:center}
+.pano-topbar-brand{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
+.pano-topbar-brand img{display:block;width:164px;height:auto;max-height:43px;object-fit:contain;object-position:left center}
+.pano-topbar-brand small{font-size:10px;color:#77869a;line-height:1.3}
+.pano-topbar-brand h1{margin:2px 0 0}
+@media(max-width:600px){.pano-topbar-brand img{width:126px;max-height:34px}.pano-topbar-brand small{font-size:9px}}
