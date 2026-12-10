@@ -41,7 +41,7 @@ const downloadJobCalendar=job=>{
  const description=['PanoMedya çekim kaydı','İş: '+(job.title||''),person?'Müşteri / İlgili: '+person:'',job.tel1?'Telefon 1: '+job.tel1:'',job.tel2?'Telefon 2: '+job.tel2:'',job.notes?'Notlar: '+job.notes:''].filter(Boolean).join('\n');
  const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
  const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//PanoMedya//Takvim//TR','CALSCALE:GREGORIAN','BEGIN:VEVENT','UID:pano-job-'+Number(job.id)+'@panomedya','DTSTAMP:'+stamp,'DTSTART:'+start,'DTEND:'+(end||start),'SUMMARY:'+icsEscape('PanoMedya - '+(job.title||person||'Çekim')),'DESCRIPTION:'+icsEscape(description),'LOCATION:'+icsEscape(job.location||''),'END:VEVENT','END:VCALENDAR'];
- const blob=new Blob(['\uFEFF'+lines.join('\r\n')],{type:'text/calendar;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ const blob=new Blob([lines.join('\r\n')],{type:'text/calendar;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
  a.href=url;a.download='panomedya-cekim-'+Number(job.id)+'.ics';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
 };
 $('#pano-job-add-calendar').addEventListener('click',()=>{if(activeCalendarJob)downloadJobCalendar(activeCalendarJob)});
@@ -58,7 +58,7 @@ const downloadAllJobsCalendar=()=>{
  }).filter(Boolean);
  if(!events.length){alert('Takvime aktarılabilecek tarihli iş kaydı bulunamadı.');return}
  const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//PanoMedya//Toplu Takvim Aktarimi//TR','CALSCALE:GREGORIAN',...events,'END:VCALENDAR'];
- const blob=new Blob(['\uFEFF'+lines.join('\r\n')],{type:'text/calendar;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ const blob=new Blob([lines.join('\r\n')],{type:'text/calendar;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
  a.href=url;a.download='panomedya-tum-isler.ics';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
  alert(events.length+' iş kaydı tek takvim dosyasına aktarıldı.');
 };
